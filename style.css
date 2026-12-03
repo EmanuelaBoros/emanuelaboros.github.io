@@ -1339,3 +1339,6 @@ a.course .course-title::after{content:" →"}
 .hours-table th, .hours-table td { padding: .35rem .6rem; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; }
 .hours-table th:first-child { text-align: left; }
 .hours-table thead th { font-family: var(--mono); font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.bar-papers { background: var(--t-cultural); }
+.pub-line { fill: none; stroke: var(--t-cultural); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pub-dot { fill: var(--t-cultural); stroke: var(--paper); stroke-width: 2; }

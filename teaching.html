@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css?v=202612050100" />
+  <link rel="stylesheet" href="style.css?v=202612051100" />
   <script data-goatcounter="https://emanuelaboros.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -55,11 +55,12 @@
           <span><i class="legend-dot bar-cm"></i>Lectures (CM)</span>
           <span><i class="legend-dot bar-td"></i>Tutorials (TD)</span>
           <span><i class="legend-dot bar-tp"></i>Labs (TP)</span>
+          <span><i class="legend-dot bar-papers"></i>Work published (blue line)</span>
         </div>
-        <p class="hours-note">Years without a bar had no teaching. 2026–27 counts the autumn semester only.</p>
+        <p class="hours-note">Years without a bar had no teaching. Year labels show the start and end of each academic year, for example 13–14 for 2013–14. Papers are counted by the calendar year in which each academic year starts. 2026–27 counts the autumn semester only.</p>
         <details class="hours-table">
           <summary>Show as a table</summary>
-          <table><thead><tr><th>Academic year</th><th>Lectures (CM)</th><th>Tutorials (TD)</th><th>Labs (TP)</th><th>Total</th></tr></thead><tbody></tbody></table>
+          <table><thead><tr><th>Academic year</th><th>Lectures (CM)</th><th>Tutorials (TD)</th><th>Labs (TP)</th><th>Total hours</th><th>Papers (calendar year the academic year starts)</th></tr></thead><tbody></tbody></table>
         </details>
       </section>
 
@@ -105,13 +106,14 @@
 </footer>
   </div>
 
+<script src="publications.js?v=202612051000"></script>
 <script>
 (function(){
-  const DATA=[["2013–14",0,36,28],["2014–15",0,0,0],["2015–16",0,0,0],["2016–17",0,0,0],["2017–18",0,0,0],["2018–19",0,0,8],["2019–20",0,0,0],["2020–21",2,42,20],["2021–22",8,19.5,56],["2022–23",3,0,46.5],["2023–24",0,0,0],["2024–25",0,0,0],["2025–26",21,0,9],["2026–27",1.5,1.5,31.5]];
+  const DATA=[["2009–10",0,0,0],["2010–11",0,0,0],["2011–12",0,0,0],["2012–13",0,0,0],["2013–14",0,36,28],["2014–15",0,0,0],["2015–16",0,0,0],["2016–17",0,0,0],["2017–18",0,0,0],["2018–19",0,0,8],["2019–20",0,0,0],["2020–21",2,42,20],["2021–22",8,19.5,56],["2022–23",3,0,46.5],["2023–24",0,0,0],["2024–25",0,0,0],["2025–26",21,0,9],["2026–27",1.5,1.5,31.5]];
   const TYPES=[["cm","Lectures (CM)"],["td","Tutorials (TD)"],["tp","Labs (TP)"]];
   const chart=document.getElementById("hoursChart"); if(!chart) return;
   const fmt=v=>String(Math.round(v*10)/10);
-  const W=900,H=240,pad=28,bw=(W-pad*2)/DATA.length;
+  const W=900,H=240,OFF=0,pad=28,bw=(W-pad*2)/DATA.length;
   const max=Math.max(...DATA.map(d=>d[1]+d[2]+d[3]));
   const unit=(H-50)/max;
   let bars="";
@@ -123,16 +125,24 @@
       bars+=`<rect class="bar bar-${t[0]}" x="${pad+i*bw+bw*0.18}" y="${yy}" width="${bw*0.64}" height="${h-1.5}" rx="2" style="--i:${i}"><title>${d[0]}: ${fmt(n)} h ${t[1]}</title></rect>`;
     });
     if(total) bars+=`<text class="bar-total" x="${pad+i*bw+bw/2}" y="${yy-6}" text-anchor="middle" style="--i:${i}">${fmt(total)}</text>`;
-    bars+=`<text class="bar-year" x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${d[0]}</text>`;
+    bars+=`<text class="bar-year" x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${d[0].slice(2)}</text>`;
   });
-  const gx=pad+10*bw+bw;
+  const gx=pad+14*bw+bw;
   bars+=`<text class="bar-year" x="${gx}" y="${H-72}" text-anchor="middle"><tspan x="${gx}">engineering and</tspan><tspan x="${gx}" dy="14">research post,</tspan><tspan x="${gx}" dy="14">no teaching</tspan></text>`;
-  const p1=pad+2*bw, p2=pad+4*bw;
+  const p1=pad+6*bw, p2=pad+8*bw;
   bars+=`<text class="bar-year" x="${p1}" y="${H-58}" text-anchor="middle"><tspan x="${p1}">health break,</tspan><tspan x="${p1}" dy="14">no teaching</tspan></text>`;
   bars+=`<text class="bar-year" x="${p2}" y="${H-72}" text-anchor="middle"><tspan x="${p2}">PhD and</tspan><tspan x="${p2}" dy="14">engineering work,</tspan><tspan x="${p2}" dy="14">no teaching</tspan></text>`;
-  chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Teaching hours per academic year from 2013–14 to 2026–27, stacked by lectures, tutorials and labs"><line class="bar-axis" x1="${pad}" x2="${W-pad}" y1="${H-26}" y2="${H-26}"/>${bars}</svg>`;
+  const counts=DATA.map(d=>PUBLICATIONS.filter(p=>p.year===+d[0].slice(0,4)).length);
+  const pmax=Math.max(...counts), ly=c=>(H-26)-(c/pmax)*(H-26-44), lx=i=>pad+i*bw+bw/2;
+  let line=`<text class="bar-year" x="${pad}" y="10" text-anchor="start">blue line: work published</text>`;
+  line+=`<path class="pub-line" d="${counts.map((c,i)=>(i?"L":"M")+lx(i)+","+ly(c)).join("")}"/>`;
+  counts.forEach((c,i)=>{ line+=`<circle class="pub-dot" cx="${lx(i)}" cy="${ly(c)}" r="4"><title>${DATA[i][0].slice(0,4)}: ${c} papers</title></circle>`; });
+  const mi=counts.indexOf(pmax);
+  line+=`<text class="bar-total" x="${lx(mi)}" y="${ly(pmax)-9}" text-anchor="middle">${pmax}</text>`;
+  line+=`<text class="bar-total" x="${lx(counts.length-1)}" y="${ly(counts[counts.length-1])-9}" text-anchor="middle">${counts[counts.length-1]}</text>`;
+  chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Papers published per year as a line drawn over teaching hours per academic year from 2009–10 to 2026–27, stacked by lectures, tutorials and labs"><line class="bar-axis" x1="${pad}" x2="${W-pad}" y1="${H-26}" y2="${H-26}"/>${bars}${line}</svg>`;
   const tbody=document.querySelector(".hours-table tbody");
-  DATA.forEach(d=>{const tr=document.createElement("tr");[d[0],fmt(d[1]),fmt(d[2]),fmt(d[3]),fmt(d[1]+d[2]+d[3])].forEach((t,ci)=>{const c=document.createElement(ci?"td":"th");c.textContent=t;tr.appendChild(c);});tbody.appendChild(tr);});
+  DATA.forEach(d=>{const tr=document.createElement("tr");[d[0],fmt(d[1]),fmt(d[2]),fmt(d[3]),fmt(d[1]+d[2]+d[3]),String(counts[DATA.indexOf(d)])].forEach((t,ci)=>{const c=document.createElement(ci?"td":"th");c.textContent=t;tr.appendChild(c);});tbody.appendChild(tr);});
 })();
 </script>
   <script src="script.js?v=202611031742"></script>
