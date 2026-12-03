@@ -56,6 +56,7 @@
           <span><i class="legend-dot bar-td"></i>Tutorials (TD)</span>
           <span><i class="legend-dot bar-tp"></i>Labs (TP)</span>
           <span><i class="legend-dot bar-papers"></i>Work published (blue line)</span>
+          <span><i class="legend-dot bar-top"></i>Ranked conferences and all journals (dark line)</span>
         </div>
       </section>
 
@@ -132,10 +133,15 @@
   let line=`<text class="bar-year" x="${pad}" y="10" text-anchor="start">blue line: work published</text>`;
   line+=`<path class="pub-line" d="${counts.map((c,i)=>(i?"L":"M")+lx(i)+","+ly(c)).join("")}"/>`;
   counts.forEach((c,i)=>{ line+=`<circle class="pub-dot" cx="${lx(i)}" cy="${ly(c)}" r="4"><title>${DATA[i][0].slice(0,4)}: ${c} papers</title></circle>`; });
+    const tops=DATA.map(d=>PUBLICATIONS.filter(p=>p.year===+d[0].slice(0,4)&&(rankOf(p)||p.type==="journal")).length);
+  line+=`<text class="bar-year" x="${pad}" y="26" text-anchor="start">dark line: ranked conferences and journals</text>`;
+  line+=`<path class="top-line" d="${tops.map((c,i)=>(i?"L":"M")+lx(i)+","+ly(c)).join("")}"/>`;
+  tops.forEach((c,i)=>{ line+=`<circle class="top-dot" cx="${lx(i)}" cy="${ly(c)}" r="4"><title>${DATA[i][0].slice(0,4)}: ${c} ranked or journal</title></circle>`; });
+  line+=`<text class="bar-total" x="${lx(tops.length-1)}" y="${ly(tops[tops.length-1])-9}" text-anchor="middle">${tops[tops.length-1]}</text>`;
   const mi=counts.indexOf(pmax);
   line+=`<text class="bar-total" x="${lx(mi)}" y="${ly(pmax)-9}" text-anchor="middle">${pmax}</text>`;
   line+=`<text class="bar-total" x="${lx(counts.length-1)}" y="${ly(counts[counts.length-1])-9}" text-anchor="middle">${counts[counts.length-1]}</text>`;
-  chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Papers published per year as a line drawn over teaching hours per academic year from 2009–10 to 2026–27, stacked by lectures, tutorials and labs"><line class="bar-axis" x1="${pad}" x2="${W-pad}" y1="${H-26}" y2="${H-26}"/>${bars}${line}</svg>`;
+  chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Papers published per year as a line, with ranked papers as a second line, drawn over teaching hours per academic year from 2009–10 to 2026–27, stacked by lectures, tutorials and labs"><line class="bar-axis" x1="${pad}" x2="${W-pad}" y1="${H-26}" y2="${H-26}"/>${bars}${line}</svg>`;
 })();
 </script>
   <script src="script.js?v=202611031742"></script>

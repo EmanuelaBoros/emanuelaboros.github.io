@@ -1336,3 +1336,6 @@ a.course .course-title::after{content:" →"}
 .bar-papers { background: var(--t-cultural); }
 .pub-line { fill: none; stroke: var(--t-cultural); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .pub-dot { fill: var(--t-cultural); stroke: var(--paper); stroke-width: 2; }
+.bar-top { background: var(--ink); }
+.top-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.top-dot { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
