@@ -57,11 +57,6 @@
           <span><i class="legend-dot bar-tp"></i>Labs (TP)</span>
           <span><i class="legend-dot bar-papers"></i>Work published (blue line)</span>
         </div>
-        <p class="hours-note">Years without a bar had no teaching. Year labels show the start and end of each academic year, for example 13–14 for 2013–14. Papers are counted by the calendar year in which each academic year starts. 2026–27 counts the autumn semester only.</p>
-        <details class="hours-table">
-          <summary>Show as a table</summary>
-          <table><thead><tr><th>Academic year</th><th>Lectures (CM)</th><th>Tutorials (TD)</th><th>Labs (TP)</th><th>Total hours</th><th>Papers (calendar year the academic year starts)</th></tr></thead><tbody></tbody></table>
-        </details>
       </section>
 
       <section class="teaching-courses panel panel-white" id="courses">
@@ -125,7 +120,7 @@
       bars+=`<rect class="bar bar-${t[0]}" x="${pad+i*bw+bw*0.18}" y="${yy}" width="${bw*0.64}" height="${h-1.5}" rx="2" style="--i:${i}"><title>${d[0]}: ${fmt(n)} h ${t[1]}</title></rect>`;
     });
     if(total) bars+=`<text class="bar-total" x="${pad+i*bw+bw/2}" y="${yy-6}" text-anchor="middle" style="--i:${i}">${fmt(total)}</text>`;
-    bars+=`<text class="bar-year" x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${d[0].slice(2)}</text>`;
+    bars+=`<text class="bar-year" x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${d[0].slice(0,4)}</text>`;
   });
   const gx=pad+14*bw+bw;
   bars+=`<text class="bar-year" x="${gx}" y="${H-72}" text-anchor="middle"><tspan x="${gx}">engineering and</tspan><tspan x="${gx}" dy="14">research post,</tspan><tspan x="${gx}" dy="14">no teaching</tspan></text>`;
@@ -141,8 +136,6 @@
   line+=`<text class="bar-total" x="${lx(mi)}" y="${ly(pmax)-9}" text-anchor="middle">${pmax}</text>`;
   line+=`<text class="bar-total" x="${lx(counts.length-1)}" y="${ly(counts[counts.length-1])-9}" text-anchor="middle">${counts[counts.length-1]}</text>`;
   chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Papers published per year as a line drawn over teaching hours per academic year from 2009–10 to 2026–27, stacked by lectures, tutorials and labs"><line class="bar-axis" x1="${pad}" x2="${W-pad}" y1="${H-26}" y2="${H-26}"/>${bars}${line}</svg>`;
-  const tbody=document.querySelector(".hours-table tbody");
-  DATA.forEach(d=>{const tr=document.createElement("tr");[d[0],fmt(d[1]),fmt(d[2]),fmt(d[3]),fmt(d[1]+d[2]+d[3]),String(counts[DATA.indexOf(d)])].forEach((t,ci)=>{const c=document.createElement(ci?"td":"th");c.textContent=t;tr.appendChild(c);});tbody.appendChild(tr);});
 })();
 </script>
   <script src="script.js?v=202611031742"></script>
