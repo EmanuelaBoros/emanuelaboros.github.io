@@ -124,10 +124,10 @@
     bars+=`<text class="bar-year" x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${d[0].slice(0,4)}</text>`;
   });
   const gx=pad+14*bw+bw;
-  bars+=`<text class="bar-year" x="${gx}" y="${H-72}" text-anchor="middle"><tspan x="${gx}">engineering and</tspan><tspan x="${gx}" dy="14">research post,</tspan><tspan x="${gx}" dy="14">no teaching</tspan></text>`;
+  bars+=`<text class="bar-year" x="${gx}" y="${H-170}" text-anchor="middle"><tspan x="${gx}">engineering and</tspan><tspan x="${gx}" dy="14">research post,</tspan><tspan x="${gx}" dy="14">no teaching</tspan></text>`;
   const p1=pad+6*bw, p2=pad+8*bw;
-  bars+=`<text class="bar-year" x="${p1}" y="${H-58}" text-anchor="middle"><tspan x="${p1}">health break,</tspan><tspan x="${p1}" dy="14">no teaching</tspan></text>`;
-  bars+=`<text class="bar-year" x="${p2}" y="${H-72}" text-anchor="middle"><tspan x="${p2}">PhD and</tspan><tspan x="${p2}" dy="14">engineering work,</tspan><tspan x="${p2}" dy="14">no teaching</tspan></text>`;
+  bars+=`<text class="bar-year" x="${p1}" y="${H-88}" text-anchor="middle"><tspan x="${p1}">health break,</tspan><tspan x="${p1}" dy="14">no teaching</tspan></text>`;
+  bars+=`<text class="bar-year" x="${p2}" y="${H-102}" text-anchor="middle"><tspan x="${p2}">PhD and</tspan><tspan x="${p2}" dy="14">engineering work,</tspan><tspan x="${p2}" dy="14">no teaching</tspan></text>`;
   const counts=DATA.map(d=>PUBLICATIONS.filter(p=>p.year===+d[0].slice(0,4)).length);
   const pmax=Math.max(...counts), ly=c=>(H-26)-(c/pmax)*(H-26-44), lx=i=>pad+i*bw+bw/2;
   let line=`<text class="bar-year" x="${pad}" y="10" text-anchor="start">blue line: work published</text>`;
