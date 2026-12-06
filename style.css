@@ -1353,3 +1353,17 @@ a.course .course-title::after{content:" →"}
 .article-list { padding-left: 1.2rem; }
 .article-list li { margin: .5rem 0; }
 @media (max-width: 640px) { .score-fig .sc-head { display: none; } .score-fig .sc-row { grid-template-columns: 4rem repeat(4, 1fr) 2.4rem; } }
+
+/* teaching: syllabus dropdown inside each course card */
+.course-grid .course { aspect-ratio: auto; min-height: 15rem; overflow: visible; }
+.course-grid { align-items: start; }
+.syllabus { margin-top: .6rem; border-top: 1px solid var(--rule); padding-top: .5rem; }
+.syllabus summary { cursor: pointer; list-style: none; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.syllabus summary::-webkit-details-marker { display: none; }
+.syllabus summary::after { content: "+"; font-size: 1rem; }
+.syllabus[open] summary::after { content: "–"; }
+.syllabus summary:hover { color: var(--accent); }
+.syllabus-body { font-size: .84rem; line-height: 1.45; margin-top: .5rem; }
+.syllabus-body ul { margin: 0; padding-left: 1.1rem; }
+.syllabus-body li { margin: .25rem 0; }
+.syllabus-assess { margin: .6rem 0 0; color: var(--muted); font-size: .8rem; }
