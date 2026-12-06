@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What a benchmark score hides · Emanuela Boros</title>
+<script>document.documentElement.classList.add('js');</script>
+  <meta name="description" content="One score ranks the systems and hides what counted as correct, which texts were easy, and what went wrong. What to ask of a benchmark." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../style.css?v=202612060000" />
+  <script data-goatcounter="https://emanuelaboros.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="page-frame">
+    <header class="site-header">
+<a aria-label="Home" class="logo" href="../index.html">
+<span class="logo-mark">EB</span>
+<span class="logo-text">Emanuela Boros</span>
+</a>
+<nav aria-label="Main navigation" class="nav">
+<a href="../things.html">Research</a>
+<a href="../publications.html">Publications</a>
+<a href="../teaching.html">Teaching</a>
+<a href="../writing.html">Writing</a>
+<a href="../photography.html">Photography</a>
+<a href="../index.html#about">About</a>
+</nav>
+</header>
+
+    <main class="article-page-main">
+      <article class="article-panel panel panel-cream">
+        <a class="back-link" href="../writing.html">← back to writing</a>
+        <p class="section-label">Essay</p>
+        <h1>What a benchmark score hides</h1>
+        <p class="post-date">Essay · December 2026 · about 6 minutes</p>
+
+        <div class="article-bubbles">
+          <span>evaluation</span>
+          <span>benchmarks</span>
+          <span>F1</span>
+          <span>generalisation</span>
+          <span>trade-offs</span>
+        </div>
+
+        <p class="article-lede">A benchmark gives one number, and the number is useful. It also hides decisions: what counted as correct, which texts were easy, and which mistakes cost the most.</p>
+
+                <h2>Two systems, one number</h2>
+        <p>Suppose two systems both score 80 on a benchmark. On the leaderboard they tie. One of them does 80 everywhere. The other does very well on the easy documents and badly on the hard ones, and the average hides the difference.</p>
+
+        <figure class="article-figure score-fig reveal" aria-label="Two systems with the same average score of 80. System A scores 80 on every group of documents. System B scores 98, 96, 66 and 60.">
+          <div class="sc-head"><span></span><span>clean print</span><span>common names</span><span>rare names</span><span>damaged pages</span><span>average</span></div>
+          <div class="sc-row sc-a"><span class="sc-name">System A</span><span class="sc-cell"><i style="--v:80%"></i><b>80</b></span><span class="sc-cell"><i style="--v:80%"></i><b>80</b></span><span class="sc-cell"><i style="--v:80%"></i><b>80</b></span><span class="sc-cell"><i style="--v:80%"></i><b>80</b></span><span class="sc-avg">80</span></div>
+          <div class="sc-row sc-b"><span class="sc-name">System B</span><span class="sc-cell"><i style="--v:98%"></i><b>98</b></span><span class="sc-cell"><i style="--v:96%"></i><b>96</b></span><span class="sc-cell"><i style="--v:66%"></i><b>66</b></span><span class="sc-cell"><i style="--v:60%"></i><b>60</b></span><span class="sc-avg">80</span></div>
+          <figcaption>An illustration with invented numbers: two systems, the same average, very different behaviour.</figcaption>
+        </figure>
+
+        <p>If your documents look like the easy half, the two are equally good for you. If they look like the hard half, only one of them is usable, and the leaderboard cannot tell you which. A single score is an average, and an average is a good way to lose the cases you care about.</p>
+
+        <h2>Someone decided what counts as correct</h2>
+        <p>Before any score exists, someone wrote the rules for it: does a name that is almost right count, does a match have to be exact, are two wrong answers equally bad. Each rule is reasonable. Each one also moves the score and changes which system wins, so the same output can be a success under one scoring and a failure under another.</p>
+        <p>Even the question being scored is a choice. The HIPE-2026 evaluation asks for relations between people and places that are accurate and efficient (Opitz et al., 2026). Those are two different things to measure. A system that is right but needs a very large model to be right is not the same as one that is right on a laptop, and one number cannot say which of the two you are looking at.</p>
+
+        <h2>The test set is not your collection</h2>
+        <p>A benchmark is a sample. It was chosen, annotated and frozen at one moment, and it has a time, a language, a style and a source. A system that tops it has shown that it works on documents like that sample.</p>
+        <p>That is why HIPE-2026, which I co-organise, added a surprise domain of French texts from the sixteenth to the eighteenth century (Opitz et al., 2026). The ranking on the familiar material and the ranking on the surprise material do not have to agree, and when they differ, the second is closer to what happens when a system meets a new archive.</p>
+
+        <h2>The rare cases are the interesting ones</h2>
+        <p>Most mentions in a collection are common: the same few cities, the same well-known people. A system gets those right and collects most of its score there. The mentions that matter to a historian are often the rare ones, the minor figure, the small town, the name that appears once. They barely move the average, and they are exactly what a score of 80 says least about.</p>
+        <p>The same is true of efficiency, of languages with fewer examples, and of any group that makes up a small share of the test set. An average weights each group by its size. A reader of an archive may not.</p>
+
+        <h2>What I ask of a benchmark now</h2>
+        <ul class="article-list">
+          <li><strong>Results by group.</strong> Show the score for each kind of document, not only the mean.</li>
+          <li><strong>The rules of the score.</strong> Say what counted as correct, and why.</li>
+          <li><strong>A surprise set.</strong> Keep some material that nobody tuned on.</li>
+          <li><strong>The cost.</strong> Report what it took to get the number: model size, time, effort.</li>
+          <li><strong>Failures, in words.</strong> Show a few real mistakes. A student who hands in a score with an analysis of three concrete errors has learned more than one who hands in only the score.</li>
+        </ul>
+        <p>A score tells you where to look. It does not tell you what you will find there, and the part it leaves out is usually where the work is.</p>
+      </article>
+
+      <section class="article-references panel panel-white">
+        <p class="section-label">Paper references</p>
+        <h2>Related work</h2>
+        <div class="reference-list">
+          <a href="../publications.html">Opitz, Raclé, Boros, Michail, Romanello, Ehrmann et al. (2026). CLEF HIPE-2026: Evaluating Accurate and Efficient Person–Place Relation Extraction from Multilingual Historical Texts. ECIR 2026.</a>
+          <a href="../publications.html">Boros, González-Gallardo, Giamphy, Hamdi, Moreno et al. (2022). Knowledge-based Contexts for Historical Named Entity Recognition &amp; Linking. CLEF 2022 (HIPE-2022).</a>
+          <a href="../publications.html">Boros, Linhares Pontes, Cabrera-Diego, Hamdi, Moreno et al. (2020). Robust Named Entity Recognition and Linking on Historical Multilingual Documents. CLEF 2020 (HIPE-2020).</a>
+        </div>
+      </section>
+
+      <section class="project-nav panel panel-cream">
+        <a href="documents-are-witnesses.html">← Documents are witnesses</a>
+        <a href="../writing.html">Writing index →</a>
+      </section>
+    </main>
+
+    <footer>
+<p>© <span id="year"></span> Emanuela Boros</p>
+</footer>
+  </div>
+
+  <script src="../script.js?v=202611031742"></script>
+</body>
+</html>

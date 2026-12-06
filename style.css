@@ -1339,3 +1339,17 @@ a.course .course-title::after{content:" →"}
 .bar-top { background: var(--ink); }
 .top-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .top-dot { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+
+/* essay: score illustration */
+.score-fig .sc-head, .score-fig .sc-row { display: grid; grid-template-columns: 5.5rem repeat(4, 1fr) 3.4rem; gap: .5rem; align-items: center; }
+.score-fig .sc-head { font-family: var(--mono); font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; text-align: center; }
+.score-fig .sc-row { padding: .45rem 0; border-top: 1px solid var(--rule); }
+.score-fig .sc-name { font-family: var(--serif); font-size: 1rem; }
+.score-fig .sc-cell { position: relative; height: 1.6rem; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
+.score-fig .sc-cell i { position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--t-historical); }
+.score-fig .sc-b .sc-cell:nth-child(n+4) i { background: var(--accent); }
+.score-fig .sc-cell b { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); font: 600 .72rem var(--mono); color: var(--ink); }
+.score-fig .sc-avg { font: 600 .9rem var(--mono); text-align: center; }
+.article-list { padding-left: 1.2rem; }
+.article-list li { margin: .5rem 0; }
+@media (max-width: 640px) { .score-fig .sc-head { display: none; } .score-fig .sc-row { grid-template-columns: 4rem repeat(4, 1fr) 2.4rem; } }
