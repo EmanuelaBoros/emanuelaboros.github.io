@@ -1,71 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Platonic Representation Hypothesis, explained · Emanuela Boros</title>
-<meta name="description" content="An interactive explainer of the Platonic Representation Hypothesis: why bigger models trained on different data end up organising the world in the same way.">
-<script data-goatcounter="https://emanuelaboros.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<style>
-  :root{--bg:#0f1220;--card:#171b30;--ink:#e8ebf7;--mute:#98a0c0;--a:#6ea8ff;--b:#ff9f6e;--z:#ffd76e;--c1:#7bdcb5;--c2:#ff8fab;--c3:#b79bff}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-  main{max-width:900px;margin:0 auto;padding:40px 20px 80px}
-  h1{font-size:2rem;margin:0 0 4px}
-  h2{margin:56px 0 8px;font-size:1.4rem}
-  h2 span{color:var(--z);margin-right:8px}
-  .sub{color:var(--mute);margin:0 0 20px}
-  .tldr{background:var(--card);border-left:4px solid var(--z);padding:14px 18px;border-radius:8px}
-  .card{background:var(--card);border-radius:12px;padding:14px;margin:14px 0}
-  canvas{width:100%;display:block;border-radius:8px;background:#0b0e1c}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:640px){.row{grid-template-columns:1fr}}
-  .lbl{font-size:.85rem;color:var(--mute);margin:4px 2px}
-  .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  .ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--z)}
-  button{background:#232948;color:var(--ink);border:1px solid #333b66;padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}
-  button:hover{background:#2c3460}
-  .meter{display:flex;align-items:center;gap:8px;font-size:.85rem;margin-top:6px}
-  .meter .bar{flex:1;height:10px;background:#0b0e1c;border-radius:5px;overflow:hidden}
-  .meter .bar i{display:block;height:100%;width:0;background:var(--z);transition:width .1s}
-  .meter b{width:44px;text-align:right;font-variant-numeric:tabular-nums}
-  .meter span.n{width:210px;color:var(--mute)}
-  .pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:.8rem;color:#0b0e1c}
-  ul{padding-left:20px}
-  code{background:#232948;padding:1px 6px;border-radius:4px;font-size:.9em}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  @media(max-width:700px){.grid3{grid-template-columns:1fr}}
-  .grid3 .card{margin:0}
-  .grid3 h3{margin:0 0 4px;font-size:1rem;color:var(--z)}
-  .note{margin-top:12px;padding:10px 14px;border-left:4px solid var(--b);background:#1f1a2a;border-radius:6px;font-size:.88rem;color:#d8d2e6}
-  .hyp{margin:34px 0 6px;font-size:1.1rem;color:var(--z)}
-  .hyp small{color:var(--mute);font-weight:400}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{font-size:.78rem;padding:2px 8px;border-radius:10px;background:#0b0e1c;color:#586089;border:1px solid #2a3156}
-  .chip.on{color:var(--ink);border-color:var(--a)}
-  .chip.new{background:#1d2a52}
-  a{color:var(--a)}
-  footer{margin-top:60px;color:var(--mute);font-size:.85rem}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Platonic Representation Hypothesis, explained · Emanuela Boros</title>
+<script>document.documentElement.classList.add('js');</script>
+  <meta name="description" content="An interactive explainer of the Platonic Representation Hypothesis: why bigger models trained on different data end up organising the world in the same way." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=202612061200" />
+  <style>
+  .article-panel .pr{--a:var(--t-cultural);--b:var(--t-semantic);--z:var(--accent);--c1:var(--t-historical);--c2:var(--t-noisy);--c3:var(--t-multimodal)}
+  .pr .card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:1rem;margin:1.2rem 0}
+  .pr canvas{width:100%;display:block;border-radius:6px}
+  .pr .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.pr .row{grid-template-columns:1fr}}
+  .article-panel .pr .lbl{font-size:.84rem;line-height:1.5;color:var(--muted);margin:.3rem 0}
+  .pr .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:.8rem;font-size:.9rem;color:var(--ink-2)}
+  .pr .ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--accent)}
+  .pr button{font-family:var(--sans);font-size:.85rem;padding:.45rem .9rem;border-radius:999px;border:1px solid var(--rule-strong);background:var(--card);color:var(--ink);cursor:pointer}
+  .pr button:hover{border-color:var(--ink)}
+  .pr button:focus-visible,.pr input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .pr .meter{display:flex;align-items:center;gap:8px;font-size:.82rem;margin-top:.5rem;color:var(--ink-2)}
+  .pr .meter .bar{flex:1;height:10px;background:var(--paper-2);border-radius:5px;overflow:hidden}
+  .pr .meter .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+  .pr .meter b{width:44px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .pr .meter span.n{width:11rem;color:var(--muted);line-height:1.3}
+  @media(max-width:560px){.pr .meter{flex-wrap:wrap}.pr .meter span.n{width:100%}}
+  .pr .pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:.78rem;color:#fff}
+  .article-panel .pr .note{margin-top:.8rem;padding:.6rem .9rem;border:1px dashed var(--rule-strong);border-radius:8px;font-size:.88rem;line-height:1.55;color:var(--ink-2)}
+  .pr .grid3{display:grid;grid-template-columns:1fr;gap:12px}
+  .pr .grid3 .card{margin:0}
+  .pr .grid3 h3{margin:0 0 .3rem;font-size:1.05rem}
+  .pr h3.hyp{margin:2rem 0 .4rem;font-size:1.15rem}
+  .pr h3.hyp small{color:var(--muted);font-weight:400;font-size:.85em}
+  .pr .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:.6rem}
+  .pr .chip{font-size:.75rem;padding:2px 8px;border-radius:10px;background:var(--paper-2);color:var(--muted);border:1px solid var(--rule)}
+  .pr .chip.on{color:var(--ink);border-color:var(--a)}
+  .pr .chip.new{background:var(--accent-soft)}
+  .pr code{font-family:var(--mono);font-size:.84rem;background:var(--paper-2);padding:1px 6px;border-radius:4px;color:var(--ink)}
+  .pr .cite{font-size:.9rem;color:var(--muted)}
+  </style>
+  <script data-goatcounter="https://emanuelaboros.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<main>
-  <p class="lbl"><a href="../writing.html">← back to writing</a></p>
-  <h1>The Platonic Representation Hypothesis</h1>
-  <p class="sub">Huh, Cheung, Wang, Isola · ICML 2024 · <a href="https://arxiv.org/abs/2405.07987">arXiv:2405.07987</a> — an interactive explainer</p>
+  <div class="page-frame">
+    <header class="site-header">
+<a aria-label="Home" class="logo" href="../index.html">
+<span class="logo-mark">EB</span>
+<span class="logo-text">Emanuela Boros</span>
+</a>
+<nav aria-label="Main navigation" class="nav">
+<a href="../things.html">Research</a>
+<a href="../publications.html">Publications</a>
+<a href="../teaching.html">Teaching</a>
+<a href="../writing.html">Writing</a>
+<a href="../photography.html">Photography</a>
+<a href="../index.html#about">About</a>
+</nav>
+</header>
 
-  <div class="tldr">
-    <b>One sentence:</b> as AI models get bigger and better, models trained on <em>different data, different modalities and different objectives</em> end up
-    organizing the world in the <em>same way</em> — they agree on <em>which things are similar to which</em> — because they are all approximating the same underlying reality.
-  </div>
+    <main class="article-page-main">
+      <article class="article-panel panel panel-cream">
+        <a class="back-link" href="../writing.html">← back to writing</a>
+        <p class="section-label">In plain words</p>
+        <h1>The Platonic Representation Hypothesis, explained</h1>
+        <p class="post-date">In plain words · December 2026 · about 10 minutes, with demos</p>
+        <div class="article-bubbles"><span>representations</span><span>scale</span><span>multimodal</span></div>
+        <p class="article-lede">As AI models get bigger and better, models trained on different data, different modalities and different objectives end up organising the world in the same way: they agree on which things are similar to which.</p>
+        <p class="cite">Huh, Cheung, Wang, Isola · ICML 2024 · <a href="https://arxiv.org/abs/2405.07987" rel="noopener" target="_blank">arXiv:2405.07987</a></p>
 
-  <h2><span>1</span>Plato's cave, for neural networks</h2>
+<div class="pr">
+  <h2>Plato's cave, for neural networks</h2>
   <p>In Plato's allegory, prisoners only see shadows on a cave wall, but the shadows are projections of real objects. The paper's version: the <b style="color:var(--z)">world (Z)</b> generates
   observations — pixels, text, audio — which are just <i>shadows</i> of Z. A vision model and a language model each see a different shadow, yet both are trying to recover what casts them.</p>
   <div class="card"><canvas id="cave" style="height:340px"></canvas>
     <div class="lbl">The same concept projects to a low-res “image” and to a phrase. Two models learn from different shadows, and their internal geometry is pulled toward the same thing.</div></div>
 
-  <h2><span>2</span>Converging <em>geometry</em>, not coordinates</h2>
+  <h2>Converging <em>geometry</em>, not coordinates</h2>
   <p>Two networks never share coordinates — their neurons are arbitrary. What the paper compares is the <b>similarity structure</b>: is “cat” closer to “dog” than to “bus” in <i>both</i> models?
   Below, two toy models embed 15 concepts. Model B is rotated and mirrored relative to A, so coordinates never match. Slide <b>capability</b> up (the paper: more scale, data, and better performance) and watch their <i>neighborhoods</i> agree.</p>
   <div class="card">
@@ -87,9 +100,9 @@
       · Hover a point to see its 3 nearest neighbors in each model — at high capability the same concepts light up on both sides.</div>
   </div>
   <p>The paper's metric is exactly this <code>mutual k-nearest-neighbor</code> overlap: for each input, take its k nearest neighbors in model A and in model B, and measure the fraction they share.
-  <code>experiments/mutual_knn.py</code> in this folder implements it.</p>
+  It takes only a few lines of code to compute.</p>
 
-  <h2><span>3</span>Why would they converge?</h2>
+  <h2>Why would they converge?</h2>
   <p>The paper offers three separate pressures. Each demo below isolates one. In all three the picture is the same: a representation is a <b>point on a plane</b> (really a huge function, squashed to 2-D), and two models are trained independently — <b style="color:var(--a)">A (blue)</b> and <b style="color:var(--b)">B (orange)</b>.
   The only number to watch is <b>disagreement: how far apart do A and B end up?</b></p>
   <div class="note"><b>⚠ Synthetic cartoons of the paper's three hypotheses</b>, not experiments. The paper states them as hypotheses with supporting arguments, not proofs.</div>
@@ -136,10 +149,10 @@
   </div>
   <p class="lbl">In reality all three act at once: more tasks shrink the set of good solutions, larger models are better at reaching it, and among what remains they pick the simplest.</p>
 
-<h2><span>4</span>What do they converge <em>to</em>?</h2>
+<h2>What do they converge <em>to</em>?</h2>
   <p>The paper argues for a <b>pointwise mutual information (PMI) kernel</b> over reality. Idealized contrastive and predictive learners provably approach it, regardless of whether the data is pixels or words.
   That is the “Platonic” representation: a statistical model of the underlying events that generate our observations.</p>
-  <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+  <div class="grid3">
     <div class="card"><h3>What PMI measures</h3><code>PMI(a,b) = log₂ [ P(a,b) / ( P(a)·P(b) ) ]</code><br>
       <b>a and b are any two things (events) in the world</b>, e.g. a = “a dog is in the scene”, b = “a ball is in the scene”.
       <ul style="margin:6px 0">
@@ -167,7 +180,7 @@
     <div class="lbl" style="margin-top:10px">Each observation is a pair of things seen together in the world (e.g. “dog” with “ball” at a park). Left: observations arrive as images. Right: they arrive as text. Both are drawn independently from the <i>same</i> hidden world, and never see each other. Gray = never seen together yet.</div>
   </div>
 
-  <h2><span>5</span>Read it critically</h2>
+  <h2>Read it critically</h2>
   <ul>
     <li><b>Convergence is partial</b> — alignment rises with scale and performance, but is far from perfect.</li>
     <li><b>Modalities carry unique information</b> — an image holds things text can't say, and vice versa; the claim concerns the shared part.</li>
@@ -176,15 +189,27 @@
   </ul>
   <p class="lbl">Section 5 summarizes the paper's own limitations discussion from memory — check it against the paper's “Counterexamples and limitations” section.</p>
 
-  <footer>All interactive demos on this page are synthetic toys for intuition only. None of the data comes from the paper's experiments.</footer>
-</main>
 
+  <p class="lbl">All interactive demos on this page are synthetic toys for intuition only. None of the data comes from the paper's experiments.</p>
+</div>
+      </article>
+    </main>
+
+    <footer>
+<p>© <span id="year"></span> Emanuela Boros</p>
+</footer>
+  </div>
+
+    <script src="../script.js?v=202611031742"></script>
 <script>
 const $=s=>document.querySelector(s);
 function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w,h}}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const COL=['#7bdcb5','#ff8fab','#b79bff'];
+function rd(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function readK(){return{a:rd('--t-cultural'),b:rd('--t-semantic'),z:rd('--accent'),mute:rd('--muted'),rule:rd('--rule-strong'),ink:rd('--ink'),paper:rd('--card'),paper2:rd('--paper-2'),g:rd('--t-historical'),v:rd('--t-multimodal'),c:[rd('--t-historical'),rd('--t-noisy'),rd('--t-multimodal')]}}
+let K=readK();
+function al(h,a){const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return h;const n=parseInt(m[1],16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 
 /* ---------- 1. cave ---------- */
 const cave={c:$('#cave')};cave.V=fit(cave.c);
@@ -205,33 +230,33 @@ function drawCave(t){
   x.textAlign='center';x.textBaseline='middle';
   // links + particles
   const link=(x1,y1,x2,y2,col)=>{
-    x.strokeStyle=col+'44';x.lineWidth=1;x.setLineDash([4,5]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    x.strokeStyle=al(col,.27);x.lineWidth=1;x.setLineDash([4,5]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
     x.fillStyle=col;for(let j=0;j<6;j++){const u=(t*.45+j/6)%1;x.globalAlpha=fade*Math.sin(u*Math.PI);x.beginPath();x.arc(x1+(x2-x1)*u,y1+(y2-y1)*u,3,0,7);x.fill()}x.globalAlpha=1};
-  link(cx-60,cy,lx+48,cy,'#6ea8ff');link(cx+60,cy,rx-70,cy,'#ff9f6e');
+  link(cx-60,cy,lx+48,cy,K.a);link(cx+60,cy,rx-70,cy,K.b);
   // Z
-  const gr=x.createRadialGradient(cx,cy,5,cx,cy,70+6*Math.sin(t*2));gr.addColorStop(0,'rgba(255,215,110,.35)');gr.addColorStop(1,'rgba(255,215,110,0)');
+  const gr=x.createRadialGradient(cx,cy,5,cx,cy,70+6*Math.sin(t*2));gr.addColorStop(0,al(K.z,.35));gr.addColorStop(1,al(K.z,0));
   x.fillStyle=gr;x.fillRect(cx-90,cy-90,180,180);
-  x.globalAlpha=fade;x.font='64px serif';x.fillStyle='#fff';x.fillText(concepts[i].e,cx,cy+3);x.globalAlpha=1;
-  x.font='13px sans-serif';x.fillStyle='#ffd76e';x.fillText('Reality  Z',cx,cy+62);
+  x.globalAlpha=fade;x.font='64px serif';x.fillStyle=K.ink;x.fillText(concepts[i].e,cx,cy+3);x.globalAlpha=1;
+  x.font='13px sans-serif';x.fillStyle=K.z;x.fillText('Reality  Z',cx,cy+62);
   // pixels
   const cs=9,gx=lx-cs*4,gy=cy-cs*4;
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=pix[i][r*8+c];if(v>0.02){x.fillStyle=`rgba(110,168,255,${v*fade})`;x.fillRect(gx+c*cs,gy+r*cs,cs-1,cs-1)}}
-  x.strokeStyle='#6ea8ff55';x.strokeRect(gx-3,gy-3,cs*8+5,cs*8+5);
-  x.font='13px sans-serif';x.fillStyle='#6ea8ff';x.fillText('Shadow 1: pixels',lx,cy+62);
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=pix[i][r*8+c];if(v>0.02){x.fillStyle=al(K.a,v*fade);x.fillRect(gx+c*cs,gy+r*cs,cs-1,cs-1)}}
+  x.strokeStyle=al(K.a,.33);x.strokeRect(gx-3,gy-3,cs*8+5,cs*8+5);
+  x.font='13px sans-serif';x.fillStyle=K.a;x.fillText('Shadow 1: pixels',lx,cy+62);
   // text
   const wd=concepts[i].w,n=Math.floor(clamp(ph/.35,0,1)*wd.length);
-  x.font='18px ui-monospace,Menlo,monospace';x.fillStyle='#ff9f6e';x.globalAlpha=fade;x.fillText(wd.slice(0,n)+(n<wd.length&&Math.floor(t*4)%2?'▌':''),rx-30,cy);x.globalAlpha=1;
+  x.font='18px ui-monospace,Menlo,monospace';x.fillStyle=K.b;x.globalAlpha=fade;x.fillText(wd.slice(0,n)+(n<wd.length&&Math.floor(t*4)%2?'▌':''),rx-30,cy);x.globalAlpha=1;
   x.font='13px sans-serif';x.fillText('Shadow 2: words',rx-30,cy+62);
   // models
   const box=(bx,col,txt)=>{x.strokeStyle=col;x.lineWidth=1.5;x.strokeRect(bx-62,by-18,124,36);x.fillStyle=col;x.font='14px sans-serif';x.fillText(txt,bx,by)};
-  x.strokeStyle='#6ea8ff44';x.beginPath();x.moveTo(lx,cy+75);x.lineTo(lx,by-18);x.stroke();
-  x.strokeStyle='#ff9f6e44';x.beginPath();x.moveTo(rx-30,cy+75);x.lineTo(rx-30,by-18);x.stroke();
-  box(lx,'#6ea8ff','Vision model');box(rx-30,'#ff9f6e','Language model');
+  x.strokeStyle=al(K.a,.27);x.beginPath();x.moveTo(lx,cy+75);x.lineTo(lx,by-18);x.stroke();
+  x.strokeStyle=al(K.b,.27);x.beginPath();x.moveTo(rx-30,cy+75);x.lineTo(rx-30,by-18);x.stroke();
+  box(lx,K.a,'Vision model');box(rx-30,K.b,'Language model');
   // convergence
   const m1=lx+62,m2=rx-30-62,mid=(m1+m2)/2,pul=.5+.5*Math.sin(t*2);
-  x.strokeStyle=`rgba(255,215,110,${.3+.4*pul})`;x.lineWidth=2;
+  x.strokeStyle=al(K.z,.3+.4*pul);x.lineWidth=2;
   x.beginPath();x.moveTo(m1,by);x.lineTo(mid-60,by);x.moveTo(m2,by);x.lineTo(mid+60,by);x.stroke();
-  x.fillStyle='#ffd76e';x.font='13px sans-serif';x.fillText('≈ same geometry',mid,by);
+  x.fillStyle=K.z;x.font='13px sans-serif';x.fillText('≈ same geometry',mid,by);
 }
 
 /* ---------- 2. convergence ---------- */
@@ -270,13 +295,13 @@ function drawPanel(o,V){
   const sc=Math.min(w,h)*.5/1.5,pos=V.map(p=>[clamp(w/2+p[0]*sc,26,w-26),clamp(h/2-p[1]*sc,16,h-16)]);
   x.font='11px sans-serif';x.textAlign='left';x.textBaseline='middle';
   if(hover>=0){
-    const nb=knn(V,hover);x.strokeStyle='#ffd76e';x.setLineDash([3,3]);
+    const nb=knn(V,hover);x.strokeStyle=K.z;x.setLineDash([3,3]);
     nb.forEach(j=>{x.beginPath();x.moveTo(...pos[hover]);x.lineTo(...pos[j]);x.stroke()});x.setLineDash([]);
     nb.forEach(j=>{x.beginPath();x.arc(...pos[j],9,0,7);x.stroke()});
   }
   P.forEach((p,i)=>{
-    x.fillStyle=COL[p.ci];x.beginPath();x.arc(...pos[i],i===hover?6:4.5,0,7);x.fill();
-    x.fillStyle=i===hover?'#fff':'#98a0c0';x.fillText(p.n,pos[i][0]+8,pos[i][1]);
+    x.fillStyle=K.c[p.ci];x.beginPath();x.arc(...pos[i],i===hover?6:4.5,0,7);x.fill();
+    x.fillStyle=i===hover?K.ink:K.mute;x.fillText(p.n,pos[i][0]+8,pos[i][1]);
   });
   o.pos=pos;
 }
@@ -285,10 +310,10 @@ function hit(o,e){const r=o.c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.c
 function drawCurve(m){
   const{x,w,h}=cC.V;x.clearRect(0,0,w,h);const L=36,B=22,T=8,Rr=10;
   const X=c=>L+c*(w-L-Rr),Y=v=>T+(1-v)*(h-T-B);
-  x.strokeStyle='#2a3156';x.fillStyle='#98a0c0';x.font='10px sans-serif';x.textAlign='right';x.textBaseline='middle';
+  x.strokeStyle=K.rule;x.fillStyle=K.mute;x.font='10px sans-serif';x.textAlign='right';x.textBaseline='middle';
   [0,.5,1].forEach(v=>{x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-Rr,Y(v));x.stroke();x.fillText(v,L-5,Y(v))});
   x.textAlign='center';x.fillText('toy capability (noise removed) →',w/2,h-8);
-  [['knn','#ffd76e'],['corr','#b79bff']].forEach(([k,col])=>{
+  [['knn',K.z],['corr',K.v]].forEach(([k,col])=>{
     x.strokeStyle=col;x.lineWidth=2;x.beginPath();curvePts.forEach(([c,mm],i)=>{const v=Math.max(0,mm[k]);i?x.lineTo(X(c),Y(v)):x.moveTo(X(c),Y(v))});x.stroke();
     x.fillStyle=col;x.beginPath();x.arc(X(cap),Y(Math.max(0,m[k])),5,0,7);x.fill();
   });
@@ -304,7 +329,7 @@ $('#play').onclick=()=>{playing=!playing;if(playing&&cap>=1)cap=0;$('#play').tex
 
 /* ---------- 3. why converge: three toy demos ---------- */
 const ptxt=(x,t,px,py,col,font,al)=>{x.fillStyle=col;x.font=font;x.textAlign=al||'left';x.textBaseline='middle';x.fillText(t,px,py)};
-const modelDot=(x,px,py,col,ch)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,8,0,7);x.fill();ptxt(x,ch,px,py+.5,'#0b0e1c','bold 11px sans-serif','center')};
+const modelDot=(x,px,py,col,ch)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,8,0,7);x.fill();ptxt(x,ch,px,py+.5,K.paper,'bold 11px sans-serif','center')};
 
 /* 3a: multitask */
 const F={c:$('#funnel')};F.V=fit(F.c);
@@ -331,24 +356,24 @@ function recomputeF(){
 function drawFunnel(){
   const{x,w,h}=F.V;x.clearRect(0,0,w,h);
   const f=(Math.min(w,h)/2-10)/UR,cx=w/2,cy=h/2;
-  x.strokeStyle='#2a3156';x.lineWidth=1;x.beginPath();x.arc(cx,cy,UR*f,0,7);x.stroke();
+  x.strokeStyle=K.rule;x.lineWidth=1;x.beginPath();x.arc(cx,cy,UR*f,0,7);x.stroke();
   tasks.slice(0,nt).forEach((t,k)=>{
-    x.strokeStyle=k===nt-1?'rgba(110,168,255,.9)':'rgba(110,168,255,.25)';x.lineWidth=k===nt-1?2:1;
+    x.strokeStyle=k===nt-1?al(K.a,.9):al(K.a,.25);x.lineWidth=k===nt-1?2:1;
     x.beginPath();x.arc(cx+t.x*f,cy+t.y*f,t.r*f,0,7);x.stroke();
     const m=t.r-t.d,lx=-t.x/t.d*m,ly=-t.y/t.d*m;
-    ptxt(x,String(k+1),cx+(lx*1+(-t.x/t.d)*9)*f,cy+(ly*1+(-t.y/t.d)*9)*f,k===nt-1?'#fff':'#6a78b5','11px sans-serif','center');
+    ptxt(x,String(k+1),cx+(lx*1+(-t.x/t.d)*9)*f,cy+(ly*1+(-t.y/t.d)*9)*f,k===nt-1?K.ink:K.mute,'11px sans-serif','center');
   });
   x.lineWidth=1;
   dots.forEach(d=>{
     const ok=okF(d);d.al+=((ok?1:.07)-d.al)*.12;
-    x.fillStyle=ok?`rgba(123,220,181,${d.al})`:`rgba(152,160,192,${d.al})`;x.beginPath();x.arc(cx+d.x*f,cy+d.y*f,ok?3:2,0,7);x.fill();
+    x.fillStyle=ok?al(K.g,d.al):al(K.mute,d.al);x.beginPath();x.arc(cx+d.x*f,cy+d.y*f,ok?3:2,0,7);x.fill();
   });
-  ptxt(x,'★',cx,cy,'#ffd76e','22px sans-serif','center');
+  ptxt(x,'★',cx,cy,K.z,'22px sans-serif','center');
   if(fA){fA[0]+=(fTA[0]-fA[0])*.1;fA[1]+=(fTA[1]-fA[1])*.1;fB[0]+=(fTB[0]-fB[0])*.1;fB[1]+=(fTB[1]-fB[1])*.1;
-    x.strokeStyle='#ffffff66';x.setLineDash([4,4]);x.beginPath();x.moveTo(cx+fA[0]*f,cy+fA[1]*f);x.lineTo(cx+fB[0]*f,cy+fB[1]*f);x.stroke();x.setLineDash([]);
-    modelDot(x,cx+fA[0]*f,cy+fA[1]*f,'#6ea8ff','A');modelDot(x,cx+fB[0]*f,cy+fB[1]*f,'#ff9f6e','B')}
-  ptxt(x,'★ = works for all real-world tasks',10,14,'#ffd76e','11px sans-serif');
-  ptxt(x,`${nt} task${nt===1?'':'s'} → ${F.alive} of ${dots.length} representations still work`,10,h-12,'#98a0c0','12px sans-serif');
+    x.strokeStyle=al(K.ink,.4);x.setLineDash([4,4]);x.beginPath();x.moveTo(cx+fA[0]*f,cy+fA[1]*f);x.lineTo(cx+fB[0]*f,cy+fB[1]*f);x.stroke();x.setLineDash([]);
+    modelDot(x,cx+fA[0]*f,cy+fA[1]*f,K.a,'A');modelDot(x,cx+fB[0]*f,cy+fB[1]*f,K.b,'B')}
+  ptxt(x,'★ = works for all real-world tasks',10,14,K.z,'11px sans-serif');
+  ptxt(x,`${nt} task${nt===1?'':'s'} → ${F.alive} of ${dots.length} representations still work`,10,h-12,K.mute,'12px sans-serif');
 }
 $('#nt').oninput=e=>{nt=+e.target.value;playF=false;$('#playF').textContent='▶ Play';recomputeF()};
 $('#playF').onclick=()=>{playF=!playF;if(playF&&nt>=10){nt=0;$('#nt').value=0;recomputeF()}$('#playF').textContent=playF?'❚❚ Pause':'▶ Play'};
@@ -367,17 +392,17 @@ function drawCap(){
   const f=(Math.min(w,h)/2-8)/CAPMAX,cx=w/2,cy=h/2,r=capR(),X=p=>cx+p[0]*f,Y=p=>cy+p[1]*f;
   const bA=bestPt(arch.a,r),bB=bestPt(arch.b,r),dist=Math.hypot(bA[0]-bB[0],bA[1]-bB[1]);
   const d0=Math.hypot(...[0,1].map(i=>bestPt(arch.a,20)[i]-bestPt(arch.b,20)[i]))||1;
-  [[arch.a,bA,'#6ea8ff','A'],[arch.b,bB,'#ff9f6e','B']].forEach(([c,b,col,n])=>{
-    x.fillStyle=col+'18';x.strokeStyle=col+'aa';x.lineWidth=1.5;x.beginPath();x.arc(X(c),Y(c),r*f,0,7);x.fill();x.stroke();
+  [[arch.a,bA,K.a,'A'],[arch.b,bB,K.b,'B']].forEach(([c,b,col,n])=>{
+    x.fillStyle=al(col,.09);x.strokeStyle=al(col,.67);x.lineWidth=1.5;x.beginPath();x.arc(X(c),Y(c),r*f,0,7);x.fill();x.stroke();
     const gap=Math.hypot(b[0],b[1]);
     ptxt(x,`Model ${n} can represent anything in this disc`,X(c),Y(c)+(c[1]<0?-1:1)*(r*f-14),col,'11px sans-serif','center');
-    x.strokeStyle=col+'66';x.setLineDash([3,4]);x.beginPath();x.moveTo(X(c),Y(c));x.lineTo(X(b),Y(b));x.stroke();x.setLineDash([]);
+    x.strokeStyle=al(col,.4);x.setLineDash([3,4]);x.beginPath();x.moveTo(X(c),Y(c));x.lineTo(X(b),Y(b));x.stroke();x.setLineDash([]);
     ptxt(x,gap<.5?`${n}: reaches ★ ✓`:`${n}: stuck ${gap.toFixed(0)} away from ★`,10,n==='A'?16:34,col,'12px sans-serif');
   });
-  x.strokeStyle='#ffffff66';x.setLineDash([4,4]);x.beginPath();x.moveTo(X(bA),Y(bA));x.lineTo(X(bB),Y(bB));x.stroke();x.setLineDash([]);
-  ptxt(x,'★',cx,cy,'#ffd76e','24px sans-serif','center');
-  modelDot(x,X(bA),Y(bA),'#6ea8ff','A');modelDot(x,X(bB),Y(bB),'#ff9f6e','B');
-  ptxt(x,`capacity (disc radius) = ${r.toFixed(0)}`,10,h-12,'#98a0c0','12px sans-serif');
+  x.strokeStyle=al(K.ink,.4);x.setLineDash([4,4]);x.beginPath();x.moveTo(X(bA),Y(bA));x.lineTo(X(bB),Y(bB));x.stroke();x.setLineDash([]);
+  ptxt(x,'★',cx,cy,K.z,'24px sans-serif','center');
+  modelDot(x,X(bA),Y(bA),K.a,'A');modelDot(x,X(bB),Y(bB),K.b,'B');
+  ptxt(x,`capacity (disc radius) = ${r.toFixed(0)}`,10,h-12,K.mute,'12px sans-serif');
   const q=dist/d0;$('#mB5').style.width=q*100+'%';$('#mV5').textContent=q.toFixed(2);
 }
 $('#capsl').oninput=e=>{capV=+e.target.value;playC=false;$('#playC').textContent='▶ Play'};
@@ -395,14 +420,14 @@ function drawSimp(){
   const{x,w,h}=SP.V;x.clearRect(0,0,w,h);
   sCur.forEach((a,i)=>a.forEach((_,k)=>a[k]+=(sTar[i][k]-a[k])*.06));
   const wt=1-sV/100,L=28,Rr=14,T=14,B=26,X=v=>L+(v+1.5)/3*(w-L-Rr),Y=v=>T+(2-v)/4*(h-T-B);
-  x.strokeStyle='#2a3156';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-Rr,Y(0));x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();
-  x.strokeStyle='#ffd76e';x.setLineDash([6,5]);x.lineWidth=1.5;x.beginPath();x.moveTo(X(-1.5),Y(sf0(-1.5)));x.lineTo(X(1.5),Y(sf0(1.5)));x.stroke();x.setLineDash([]);
+  x.strokeStyle=K.rule;x.lineWidth=1;x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-Rr,Y(0));x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();
+  x.strokeStyle=K.z;x.setLineDash([6,5]);x.lineWidth=1.5;x.beginPath();x.moveTo(X(-1.5),Y(sf0(-1.5)));x.lineTo(X(1.5),Y(sf0(1.5)));x.stroke();x.setLineDash([]);
   const cA=sCurve(sCur[0],wt),cB=sCurve(sCur[1],wt);
-  [[cA,'#6ea8ff'],[cB,'#ff9f6e']].forEach(([cv,col])=>{x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();cv.forEach((v,i)=>{const px=X(sgrid[i]),py=Y(clamp(v,-2,2));i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
-  x.fillStyle='#fff';sx.forEach(v=>{x.beginPath();x.arc(X(v),Y(sf0(v)),5,0,7);x.fill()});
-  ptxt(x,'training data',X(1)+8,Y(sf0(1))+16,'#e8ebf7','11px sans-serif');
-  ptxt(x,'simplest fit',X(-1.45),Y(sf0(-1.5))-14,'#ffd76e','11px sans-serif');
-  ptxt(x,`bias strength = ${sV.toFixed(0)}%`,L+4,T+2,'#98a0c0','12px sans-serif');
+  [[cA,K.a],[cB,K.b]].forEach(([cv,col])=>{x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();cv.forEach((v,i)=>{const px=X(sgrid[i]),py=Y(clamp(v,-2,2));i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+  x.fillStyle=K.ink;sx.forEach(v=>{x.beginPath();x.arc(X(v),Y(sf0(v)),5,0,7);x.fill()});
+  ptxt(x,'training data',X(1)+8,Y(sf0(1))+16,K.ink,'11px sans-serif');
+  ptxt(x,'simplest fit',X(-1.45),Y(sf0(-1.5))-14,K.z,'11px sans-serif');
+  ptxt(x,`bias strength = ${sV.toFixed(0)}%`,L+4,T+2,K.mute,'12px sans-serif');
   const gap=cA.reduce((s,v,i)=>s+Math.abs(v-cB[i]),0)/cA.length;
   $('#mB6').style.width=clamp(gap/.8,0,1)*100+'%';$('#mV6').textContent=gap.toFixed(2);
 }
@@ -434,7 +459,7 @@ function pmiOf(c,N,sm){
     return Math.log2(((v+sm)/tot)/((m[i]/tot)*(m[j]/tot)))}) );
 }
 let np=0,playP=false,pmode='pmi',phover=null,pcell=null;
-function pmiColor(v){if(v==null)return'#1a1f38';const t=clamp(v/2,-1,1);return t>=0?`rgba(255,215,110,${.12+.88*t})`:`rgba(110,168,255,${.12+.88*-t})`}
+function pmiColor(v){if(v==null)returnK.paper2;const t=clamp(v/2,-1,1);return t>=0?al(K.z,.12+.88*t):al(K.a,.12+.88*-t)}
 function drawPMI(){
   const{x,w,h}=PM.V;x.clearRect(0,0,w,h);
   const N=Math.round(Math.pow(10,np/100*Math.log10(PMAX)));
@@ -445,19 +470,19 @@ function drawPMI(){
   x.textBaseline='middle';
   pcell=[];
   streams.forEach((st,s)=>{
-    const X0=ox[s],Y0=48,col=s?'#ff9f6e':'#6ea8ff';
+    const X0=ox[s],Y0=48,col=s?K.b:K.a;
     x.textAlign='left';x.font='14px sans-serif';x.fillStyle=col;x.fillText(s?'Seen as text':'Seen as images',X0,18);
-    x.fillStyle='#98a0c0';x.font='11px sans-serif';x.fillText(`${N} observation${N===1?'':'s'}`,X0,34);
+    x.fillStyle=K.mute;x.font='11px sans-serif';x.fillText(`${N} observation${N===1?'':'s'}`,X0,34);
     x.textAlign='center';pn.forEach((n,i)=>x.fillText(n,X0+cs*(i+.5),Y0+side+12));
     x.textAlign='right';pn.forEach((n,i)=>x.fillText(n,X0-5,Y0+cs*(i+.5)));
     for(let i=0;i<PK;i++)for(let j=0;j<PK;j++){
       const cx=X0+j*cs,cy=Y0+i*cs;let fill,txt='';
-      if(i===j){fill='#10132a'}
+      if(i===j){fill=K.paper2}
       else if(pmode==='pmi'){const v=tabs[s][i][j];fill=pmiColor(v);txt=v==null?'':v.toFixed(1)}
-      else{const v=st.c[i][j];fill=`rgba(123,220,181,${.06+.94*v/maxc})`;txt=v?String(v):''}
+      else{const v=st.c[i][j];fill=al(K.g,.06+.94*v/maxc);txt=v?String(v):''}
       x.fillStyle=fill;x.fillRect(cx+1,cy+1,cs-2,cs-2);
-      if(txt&&cs>34){x.fillStyle='#0b0e1c';x.font='10px sans-serif';x.textAlign='center';x.fillText(txt,cx+cs/2,cy+cs/2)}
-      if(phover&&phover[0]===i&&phover[1]===j){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx+1,cy+1,cs-2,cs-2);x.lineWidth=1}
+      if(txt&&cs>34){x.fillStyle=K.paper;x.font='10px sans-serif';x.textAlign='center';x.fillText(txt,cx+cs/2,cy+cs/2)}
+      if(phover&&phover[0]===i&&phover[1]===j){x.strokeStyle=K.ink;x.lineWidth=2;x.strokeRect(cx+1,cy+1,cs-2,cs-2);x.lineWidth=1}
     }
     pcell[s]={X0,Y0,cs};
   });
@@ -485,6 +510,7 @@ $('#modeP').onclick=()=>{pmode=pmode==='pmi'?'raw':'pmi';$('#modeP').textContent
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){
+  K=readK();
   const dt=(now-last)/1000;last=now;
   if(playing){cap=Math.min(1,cap+dt*.15);$('#cap').value=cap*100;if(cap>=1){playing=false;$('#play').textContent='▶ Play'}}
   stepAnim(dt);
