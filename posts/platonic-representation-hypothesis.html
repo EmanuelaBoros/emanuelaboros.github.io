@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Platonic Representation Hypothesis, explained · Emanuela Boros</title>
+<meta name="description" content="An interactive explainer of the Platonic Representation Hypothesis: why bigger models trained on different data end up organising the world in the same way.">
+<script data-goatcounter="https://emanuelaboros.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  :root{--bg:#0f1220;--card:#171b30;--ink:#e8ebf7;--mute:#98a0c0;--a:#6ea8ff;--b:#ff9f6e;--z:#ffd76e;--c1:#7bdcb5;--c2:#ff8fab;--c3:#b79bff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:2rem;margin:0 0 4px}
+  h2{margin:56px 0 8px;font-size:1.4rem}
+  h2 span{color:var(--z);margin-right:8px}
+  .sub{color:var(--mute);margin:0 0 20px}
+  .tldr{background:var(--card);border-left:4px solid var(--z);padding:14px 18px;border-radius:8px}
+  .card{background:var(--card);border-radius:12px;padding:14px;margin:14px 0}
+  canvas{width:100%;display:block;border-radius:8px;background:#0b0e1c}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  .lbl{font-size:.85rem;color:var(--mute);margin:4px 2px}
+  .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--z)}
+  button{background:#232948;color:var(--ink);border:1px solid #333b66;padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}
+  button:hover{background:#2c3460}
+  .meter{display:flex;align-items:center;gap:8px;font-size:.85rem;margin-top:6px}
+  .meter .bar{flex:1;height:10px;background:#0b0e1c;border-radius:5px;overflow:hidden}
+  .meter .bar i{display:block;height:100%;width:0;background:var(--z);transition:width .1s}
+  .meter b{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+  .meter span.n{width:210px;color:var(--mute)}
+  .pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:.8rem;color:#0b0e1c}
+  ul{padding-left:20px}
+  code{background:#232948;padding:1px 6px;border-radius:4px;font-size:.9em}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:700px){.grid3{grid-template-columns:1fr}}
+  .grid3 .card{margin:0}
+  .grid3 h3{margin:0 0 4px;font-size:1rem;color:var(--z)}
+  .note{margin-top:12px;padding:10px 14px;border-left:4px solid var(--b);background:#1f1a2a;border-radius:6px;font-size:.88rem;color:#d8d2e6}
+  .hyp{margin:34px 0 6px;font-size:1.1rem;color:var(--z)}
+  .hyp small{color:var(--mute);font-weight:400}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:.78rem;padding:2px 8px;border-radius:10px;background:#0b0e1c;color:#586089;border:1px solid #2a3156}
+  .chip.on{color:var(--ink);border-color:var(--a)}
+  .chip.new{background:#1d2a52}
+  a{color:var(--a)}
+  footer{margin-top:60px;color:var(--mute);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <p class="lbl"><a href="../writing.html">← back to writing</a></p>
+  <h1>The Platonic Representation Hypothesis</h1>
+  <p class="sub">Huh, Cheung, Wang, Isola · ICML 2024 · <a href="https://arxiv.org/abs/2405.07987">arXiv:2405.07987</a> — an interactive explainer</p>
+
+  <div class="tldr">
+    <b>One sentence:</b> as AI models get bigger and better, models trained on <em>different data, different modalities and different objectives</em> end up
+    organizing the world in the <em>same way</em> — they agree on <em>which things are similar to which</em> — because they are all approximating the same underlying reality.
+  </div>
+
+  <h2><span>1</span>Plato's cave, for neural networks</h2>
+  <p>In Plato's allegory, prisoners only see shadows on a cave wall, but the shadows are projections of real objects. The paper's version: the <b style="color:var(--z)">world (Z)</b> generates
+  observations — pixels, text, audio — which are just <i>shadows</i> of Z. A vision model and a language model each see a different shadow, yet both are trying to recover what casts them.</p>
+  <div class="card"><canvas id="cave" style="height:340px"></canvas>
+    <div class="lbl">The same concept projects to a low-res “image” and to a phrase. Two models learn from different shadows, and their internal geometry is pulled toward the same thing.</div></div>
+
+  <h2><span>2</span>Converging <em>geometry</em>, not coordinates</h2>
+  <p>Two networks never share coordinates — their neurons are arbitrary. What the paper compares is the <b>similarity structure</b>: is “cat” closer to “dog” than to “bus” in <i>both</i> models?
+  Below, two toy models embed 15 concepts. Model B is rotated and mirrored relative to A, so coordinates never match. Slide <b>capability</b> up (the paper: more scale, data, and better performance) and watch their <i>neighborhoods</i> agree.</p>
+  <div class="card">
+    <div class="row">
+      <div><div class="lbl" style="color:var(--a)">Model A (e.g. vision)</div><canvas id="cA" style="height:320px"></canvas></div>
+      <div><div class="lbl" style="color:var(--b)">Model B (e.g. language)</div><canvas id="cB" style="height:320px"></canvas></div>
+    </div>
+    <div class="ctl">
+      <label for="cap">Toy “capability”</label>
+      <input id="cap" type="range" min="0" max="100" value="0">
+      <button id="play">▶ Play</button>
+    </div>
+    <div class="meter"><span class="n">Mutual nearest-neighbor alignment (k=3)</span><div class="bar"><i id="mB1"></i></div><b id="mV1">0</b></div>
+    <div class="meter"><span class="n">Pairwise-distance correlation</span><div class="bar"><i id="mB2" style="background:var(--c3)"></i></div><b id="mV2">0</b></div>
+    <div class="note"><b>⚠ Synthetic toy, not the paper's data.</b> “Capability” is just a knob that shrinks the random noise and warping each model adds to the same 15 concepts. Nothing is trained. In the paper, the x-axis is real model size or performance, and the y-axis is the same mutual-kNN metric measured on real embeddings of real images and text.</div>
+    <div class="lbl" style="margin-top:10px">Alignment (y: 0–1) vs. toy capability (x: 0–1). Dot = current slider position.</div>
+    <canvas id="curve" style="height:130px"></canvas>
+    <div class="lbl"><span class="pill" style="background:var(--c1)">animals</span> <span class="pill" style="background:var(--c2)">vehicles</span> <span class="pill" style="background:var(--c3)">food</span>
+      · Hover a point to see its 3 nearest neighbors in each model — at high capability the same concepts light up on both sides.</div>
+  </div>
+  <p>The paper's metric is exactly this <code>mutual k-nearest-neighbor</code> overlap: for each input, take its k nearest neighbors in model A and in model B, and measure the fraction they share.
+  <code>experiments/mutual_knn.py</code> in this folder implements it.</p>
+
+  <h2><span>3</span>Why would they converge?</h2>
+  <p>The paper offers three separate pressures. Each demo below isolates one. In all three the picture is the same: a representation is a <b>point on a plane</b> (really a huge function, squashed to 2-D), and two models are trained independently — <b style="color:var(--a)">A (blue)</b> and <b style="color:var(--b)">B (orange)</b>.
+  The only number to watch is <b>disagreement: how far apart do A and B end up?</b></p>
+  <div class="note"><b>⚠ Synthetic cartoons of the paper's three hypotheses</b>, not experiments. The paper states them as hypotheses with supporting arguments, not proofs.</div>
+
+  <h3 class="hyp">3a · Multitask scaling <small>— more tasks, fewer representations work</small></h3>
+  <div class="card">
+    <canvas id="funnel" style="height:340px"></canvas>
+    <div class="ctl">
+      <label for="nt">Tasks the model must solve</label>
+      <input id="nt" type="range" min="0" max="10" value="0">
+      <button id="playF">▶ Play</button>
+      <button id="reF">↻ Re-train A &amp; B</button>
+    </div>
+    <div class="meter"><span class="n">Disagreement (avg distance between two valid solutions)</span><div class="bar"><i id="mB4" style="background:var(--b)"></i></div><b id="mV4">1.00</b></div>
+    <div id="tlist" class="chips"></div>
+    <div class="lbl" style="margin-top:8px"><b>How to read it.</b> Every dot is one possible representation. A task's ring marks the representations good enough to solve that task, so a model that must solve <i>all</i> tasks has to sit inside <i>every</i> ring. <span style="color:var(--z)">★</span> is the representation that serves all the tasks of the real world.
+    Green dots survive; gray dots fade. A and B are two independent training runs, each landing on a random surviving dot. With 0 tasks they can be anywhere (disagreement = 1.00, the starting value); each new task shrinks the overlap, forcing A and B together around ★.</div>
+  </div>
+
+  <h3 class="hyp">3b · Capacity <small>— bigger models can reach the shared optimum</small></h3>
+  <div class="card">
+    <canvas id="capc" style="height:340px"></canvas>
+    <div class="ctl">
+      <label for="capsl">Model capacity</label>
+      <input id="capsl" type="range" min="0" max="100" value="0">
+      <button id="playC">▶ Play</button>
+      <button id="reC">↻ New random architectures</button>
+    </div>
+    <div class="meter"><span class="n">Disagreement (distance A's result ↔ B's result)</span><div class="bar"><i id="mB5" style="background:var(--b)"></i></div><b id="mV5">1.00</b></div>
+    <div class="lbl" style="margin-top:8px"><b>How to read it.</b> A model can only represent a limited set of functions: the shaded disc (set by its architecture and size). Training moves to the point in the disc <i>closest to ★</i>, the best representation for all tasks. If ★ is outside the disc, the model gets stuck on the disc's edge, and <i>where</i> on the edge depends on the architecture, so A and B end up in different places (blue and orange dots). Grow the capacity and, once both discs contain ★, both end exactly on it: disagreement 0.</div>
+  </div>
+
+  <h3 class="hyp">3c · Simplicity bias <small>— among all fits, prefer the simplest</small></h3>
+  <div class="card">
+    <canvas id="simp" style="height:300px"></canvas>
+    <div class="ctl">
+      <label for="sbs">Simplicity bias strength</label>
+      <input id="sbs" type="range" min="0" max="100" value="0">
+      <button id="playS">▶ Play</button>
+      <button id="reS">↻ Re-initialize both networks</button>
+    </div>
+    <div class="meter"><span class="n">Disagreement (avg gap between the two curves)</span><div class="bar"><i id="mB6" style="background:var(--b)"></i></div><b id="mV6">0.00</b></div>
+    <div class="lbl" style="margin-top:8px"><b>How to read it.</b> White dots are the training data. Both networks fit all five dots exactly, but infinitely many curves do, and they differ in between and beyond the dots. Each network's random initialization adds its own wiggles (blue and orange). The <span style="color:var(--z)">dashed gold line</span> is the simplest function that fits. Raise the bias and the wiggles are suppressed, so A and B both settle on that same simple curve. The paper argues larger models have a stronger such bias.</div>
+  </div>
+  <p class="lbl">In reality all three act at once: more tasks shrink the set of good solutions, larger models are better at reaching it, and among what remains they pick the simplest.</p>
+
+<h2><span>4</span>What do they converge <em>to</em>?</h2>
+  <p>The paper argues for a <b>pointwise mutual information (PMI) kernel</b> over reality. Idealized contrastive and predictive learners provably approach it, regardless of whether the data is pixels or words.
+  That is the “Platonic” representation: a statistical model of the underlying events that generate our observations.</p>
+  <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="card"><h3>What PMI measures</h3><code>PMI(a,b) = log₂ [ P(a,b) / ( P(a)·P(b) ) ]</code><br>
+      <b>a and b are any two things (events) in the world</b>, e.g. a = “a dog is in the scene”, b = “a ball is in the scene”.
+      <ul style="margin:6px 0">
+        <li><code>P(a)</code> = how often a happens at all</li>
+        <li><code>P(b)</code> = how often b happens at all</li>
+        <li><code>P(a,b)</code> = how often they happen <i>together</i> (same scene, same caption, same moment)</li>
+      </ul>
+      <i>Example:</i> dog in 20% of scenes, ball in 10%, both together in 8%. If unrelated we'd expect 0.20×0.10 = 2% together, but see 8%: 4× more, so PMI = log₂(4) = <b>+2</b>.<br>
+      PMI asks: do they co-occur more (or less) than if they were unrelated? <b>0</b> = independent, <b style="color:var(--z)">positive</b> = attract, <b style="color:var(--a)">negative</b> = avoid.<br>
+      <i>In the paper:</i> a and b are events in reality Z. An image or a sentence is just a shadow of one. <i>In the table below:</i> a is the row and b is the column.</div>
+    <div class="card"><h3>Why divide by P(a)·P(b)?</h3>“Dog” is common, so it co-occurs with everything. Raw counts mostly measure popularity; PMI discounts it. Press <b>Raw counts</b> below to see the difference.</div>
+    <div class="card"><h3>The link to convergence</h3>Pixels and words are two streams of observations of the <i>same</i> world. Count co-occurrences in either stream and you estimate the same PMI table — more data, closer match.</div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <canvas id="pmi" style="height:380px"></canvas>
+    <div class="ctl">
+      <label for="np">Observations</label>
+      <input id="np" type="range" min="0" max="100" value="0">
+      <button id="playP">▶ Play</button>
+      <button id="modeP">Showing: PMI</button>
+    </div>
+    <div class="meter"><span class="n">Agreement between the two tables</span><div class="bar"><i id="mB3" style="background:var(--c1)"></i></div><b id="mV3">0</b></div>
+    <div id="preadout" class="lbl" style="min-height:3.2em;margin-top:8px">Hover a cell to see its numbers.</div>
+    <div class="note"><b>⚠ Synthetic toy, not the paper's data.</b> The six concepts and their co-occurrence rates are made up, and the two “streams” are random draws from a hidden table I wrote. It illustrates how PMI works and why two data sources can agree on it. It does not reproduce any experiment from the paper.</div>
+    <div class="lbl" style="margin-top:10px">Each observation is a pair of things seen together in the world (e.g. “dog” with “ball” at a park). Left: observations arrive as images. Right: they arrive as text. Both are drawn independently from the <i>same</i> hidden world, and never see each other. Gray = never seen together yet.</div>
+  </div>
+
+  <h2><span>5</span>Read it critically</h2>
+  <ul>
+    <li><b>Convergence is partial</b> — alignment rises with scale and performance, but is far from perfect.</li>
+    <li><b>Modalities carry unique information</b> — an image holds things text can't say, and vice versa; the claim concerns the shared part.</li>
+    <li><b>Metric dependence</b> — results lean on mutual-kNN on particular datasets; other measures and domains (e.g. robotics, non-human-centric data) may differ.</li>
+    <li><b>Shared bias?</b> — models may converge partly because they are trained on similar human-curated data, not just because reality is shared.</li>
+  </ul>
+  <p class="lbl">Section 5 summarizes the paper's own limitations discussion from memory — check it against the paper's “Counterexamples and limitations” section.</p>
+
+  <footer>All interactive demos on this page are synthetic toys for intuition only. None of the data comes from the paper's experiments.</footer>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w,h}}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const COL=['#7bdcb5','#ff8fab','#b79bff'];
+
+/* ---------- 1. cave ---------- */
+const cave={c:$('#cave')};cave.V=fit(cave.c);
+const concepts=[{e:'🐕',w:'"a dog"'},{e:'🔥',w:'"fire"'},{e:'🌊',w:'"ocean wave"'},{e:'🌳',w:'"a tree"'},{e:'🚲',w:'"a bicycle"'}];
+const pix=concepts.map(k=>{
+  const big=document.createElement('canvas');big.width=big.height=48;
+  const g=big.getContext('2d');g.font='40px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k.e,24,26);
+  const sm=document.createElement('canvas');sm.width=sm.height=8;
+  const sg=sm.getContext('2d');sg.drawImage(big,0,0,8,8);
+  const d=sg.getImageData(0,0,8,8).data,a=[];
+  for(let i=0;i<64;i++){a.push((d[i*4+3]/255)*(0.35+0.65*(0.3*d[i*4]+0.59*d[i*4+1]+0.11*d[i*4+2])/255))}
+  return a;
+});
+function drawCave(t){
+  const{x,w,h}=cave.V;x.clearRect(0,0,w,h);
+  const P=5,i=Math.floor(t/P)%concepts.length,ph=(t%P)/P,fade=Math.min(1,ph/.15,(1-ph)/.15);
+  const cx=w/2,cy=h*.38,lx=w*.15,rx=w*.85,by=h-48;
+  x.textAlign='center';x.textBaseline='middle';
+  // links + particles
+  const link=(x1,y1,x2,y2,col)=>{
+    x.strokeStyle=col+'44';x.lineWidth=1;x.setLineDash([4,5]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    x.fillStyle=col;for(let j=0;j<6;j++){const u=(t*.45+j/6)%1;x.globalAlpha=fade*Math.sin(u*Math.PI);x.beginPath();x.arc(x1+(x2-x1)*u,y1+(y2-y1)*u,3,0,7);x.fill()}x.globalAlpha=1};
+  link(cx-60,cy,lx+48,cy,'#6ea8ff');link(cx+60,cy,rx-70,cy,'#ff9f6e');
+  // Z
+  const gr=x.createRadialGradient(cx,cy,5,cx,cy,70+6*Math.sin(t*2));gr.addColorStop(0,'rgba(255,215,110,.35)');gr.addColorStop(1,'rgba(255,215,110,0)');
+  x.fillStyle=gr;x.fillRect(cx-90,cy-90,180,180);
+  x.globalAlpha=fade;x.font='64px serif';x.fillStyle='#fff';x.fillText(concepts[i].e,cx,cy+3);x.globalAlpha=1;
+  x.font='13px sans-serif';x.fillStyle='#ffd76e';x.fillText('Reality  Z',cx,cy+62);
+  // pixels
+  const cs=9,gx=lx-cs*4,gy=cy-cs*4;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=pix[i][r*8+c];if(v>0.02){x.fillStyle=`rgba(110,168,255,${v*fade})`;x.fillRect(gx+c*cs,gy+r*cs,cs-1,cs-1)}}
+  x.strokeStyle='#6ea8ff55';x.strokeRect(gx-3,gy-3,cs*8+5,cs*8+5);
+  x.font='13px sans-serif';x.fillStyle='#6ea8ff';x.fillText('Shadow 1: pixels',lx,cy+62);
+  // text
+  const wd=concepts[i].w,n=Math.floor(clamp(ph/.35,0,1)*wd.length);
+  x.font='18px ui-monospace,Menlo,monospace';x.fillStyle='#ff9f6e';x.globalAlpha=fade;x.fillText(wd.slice(0,n)+(n<wd.length&&Math.floor(t*4)%2?'▌':''),rx-30,cy);x.globalAlpha=1;
+  x.font='13px sans-serif';x.fillText('Shadow 2: words',rx-30,cy+62);
+  // models
+  const box=(bx,col,txt)=>{x.strokeStyle=col;x.lineWidth=1.5;x.strokeRect(bx-62,by-18,124,36);x.fillStyle=col;x.font='14px sans-serif';x.fillText(txt,bx,by)};
+  x.strokeStyle='#6ea8ff44';x.beginPath();x.moveTo(lx,cy+75);x.lineTo(lx,by-18);x.stroke();
+  x.strokeStyle='#ff9f6e44';x.beginPath();x.moveTo(rx-30,cy+75);x.lineTo(rx-30,by-18);x.stroke();
+  box(lx,'#6ea8ff','Vision model');box(rx-30,'#ff9f6e','Language model');
+  // convergence
+  const m1=lx+62,m2=rx-30-62,mid=(m1+m2)/2,pul=.5+.5*Math.sin(t*2);
+  x.strokeStyle=`rgba(255,215,110,${.3+.4*pul})`;x.lineWidth=2;
+  x.beginPath();x.moveTo(m1,by);x.lineTo(mid-60,by);x.moveTo(m2,by);x.lineTo(mid+60,by);x.stroke();
+  x.fillStyle='#ffd76e';x.font='13px sans-serif';x.fillText('≈ same geometry',mid,by);
+}
+
+/* ---------- 2. convergence ---------- */
+const R=rng(7);
+const names=[['cat','dog','horse','bird','fox'],['car','bus','bike','train','plane'],['apple','pear','bread','rice','cake']];
+const centers=[[-.62,.5],[.62,.5],[0,-.62]];
+const P=[];names.forEach((g,ci)=>g.forEach(n=>P.push({n,ci,x:centers[ci][0]+(R()-.5)*.55,y:centers[ci][1]+(R()-.5)*.55})));
+const models=[
+  {ph:0.7,rot:.6,fx:1,fy:1,nz:P.map(()=>[R()-.5,R()-.5].map(v=>v*2))},
+  {ph:2.9,rot:-2.2,fx:-1,fy:1,nz:P.map(()=>[R()-.5,R()-.5].map(v=>v*2))}
+];
+function view(m,cap){
+  const u=1-cap,M=models[m],co=Math.cos(M.rot),si=Math.sin(M.rot);
+  return P.map((p,i)=>{
+    let px=p.x+u*.45*Math.sin(3*p.y+M.ph)+u*.9*M.nz[i][0];
+    let py=p.y+u*.45*Math.cos(3*p.x+M.ph*1.3)+u*.9*M.nz[i][1];
+    return[(px*co-py*si)*M.fx,(px*si+py*co)*M.fy];
+  });
+}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function knn(V,i,k=3){return V.map((p,j)=>[j,dist(p,V[i])]).filter(a=>a[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,k).map(a=>a[0])}
+function metrics(A,B){
+  const n=A.length,dA=[],dB=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){dA.push(dist(A[i],A[j]));dB.push(dist(B[i],B[j]))}
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,ma=mean(dA),mb=mean(dB);
+  let sab=0,saa=0,sbb=0;dA.forEach((v,i)=>{sab+=(v-ma)*(dB[i]-mb);saa+=(v-ma)**2;sbb+=(dB[i]-mb)**2});
+  let ov=0;for(let i=0;i<n;i++){const a=knn(A,i),b=knn(B,i);ov+=a.filter(v=>b.includes(v)).length/3}
+  return{knn:ov/n,corr:sab/Math.sqrt(saa*sbb)};
+}
+const curvePts=[];for(let i=0;i<=50;i++){const c=i/50;curvePts.push([c,metrics(view(0,c),view(1,c))])}
+const cA={c:$('#cA')},cB={c:$('#cB')},cC={c:$('#curve')};
+[cA,cB,cC].forEach(o=>o.V=fit(o.c));
+let cap=0,hover=-1,playing=false,dir=1;
+function drawPanel(o,V){
+  const{x,w,h}=o.V;x.clearRect(0,0,w,h);
+  const sc=Math.min(w,h)*.5/1.5,pos=V.map(p=>[clamp(w/2+p[0]*sc,26,w-26),clamp(h/2-p[1]*sc,16,h-16)]);
+  x.font='11px sans-serif';x.textAlign='left';x.textBaseline='middle';
+  if(hover>=0){
+    const nb=knn(V,hover);x.strokeStyle='#ffd76e';x.setLineDash([3,3]);
+    nb.forEach(j=>{x.beginPath();x.moveTo(...pos[hover]);x.lineTo(...pos[j]);x.stroke()});x.setLineDash([]);
+    nb.forEach(j=>{x.beginPath();x.arc(...pos[j],9,0,7);x.stroke()});
+  }
+  P.forEach((p,i)=>{
+    x.fillStyle=COL[p.ci];x.beginPath();x.arc(...pos[i],i===hover?6:4.5,0,7);x.fill();
+    x.fillStyle=i===hover?'#fff':'#98a0c0';x.fillText(p.n,pos[i][0]+8,pos[i][1]);
+  });
+  o.pos=pos;
+}
+function hit(o,e){const r=o.c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let b=-1,bd=18;o.pos.forEach((p,i)=>{const d=Math.hypot(p[0]-mx,p[1]-my);if(d<bd){bd=d;b=i}});return b}
+[cA,cB].forEach(o=>{o.c.addEventListener('mousemove',e=>hover=hit(o,e));o.c.addEventListener('mouseleave',()=>hover=-1)});
+function drawCurve(m){
+  const{x,w,h}=cC.V;x.clearRect(0,0,w,h);const L=36,B=22,T=8,Rr=10;
+  const X=c=>L+c*(w-L-Rr),Y=v=>T+(1-v)*(h-T-B);
+  x.strokeStyle='#2a3156';x.fillStyle='#98a0c0';x.font='10px sans-serif';x.textAlign='right';x.textBaseline='middle';
+  [0,.5,1].forEach(v=>{x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-Rr,Y(v));x.stroke();x.fillText(v,L-5,Y(v))});
+  x.textAlign='center';x.fillText('toy capability (noise removed) →',w/2,h-8);
+  [['knn','#ffd76e'],['corr','#b79bff']].forEach(([k,col])=>{
+    x.strokeStyle=col;x.lineWidth=2;x.beginPath();curvePts.forEach(([c,mm],i)=>{const v=Math.max(0,mm[k]);i?x.lineTo(X(c),Y(v)):x.moveTo(X(c),Y(v))});x.stroke();
+    x.fillStyle=col;x.beginPath();x.arc(X(cap),Y(Math.max(0,m[k])),5,0,7);x.fill();
+  });
+}
+function drawConv(){
+  const A=view(0,cap),B=view(1,cap),m=metrics(A,B);
+  drawPanel(cA,A);drawPanel(cB,B);drawCurve(m);
+  $('#mB1').style.width=Math.max(0,m.knn)*100+'%';$('#mV1').textContent=m.knn.toFixed(2);
+  $('#mB2').style.width=Math.max(0,m.corr)*100+'%';$('#mV2').textContent=m.corr.toFixed(2);
+}
+$('#cap').oninput=e=>{cap=e.target.value/100;playing=false;$('#play').textContent='▶ Play'};
+$('#play').onclick=()=>{playing=!playing;if(playing&&cap>=1)cap=0;$('#play').textContent=playing?'❚❚ Pause':'▶ Play'};
+
+/* ---------- 3. why converge: three toy demos ---------- */
+const ptxt=(x,t,px,py,col,font,al)=>{x.fillStyle=col;x.font=font;x.textAlign=al||'left';x.textBaseline='middle';x.fillText(t,px,py)};
+const modelDot=(x,px,py,col,ch)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,8,0,7);x.fill();ptxt(x,ch,px,py+.5,'#0b0e1c','bold 11px sans-serif','center')};
+
+/* 3a: multitask */
+const F={c:$('#funnel')};F.V=fit(F.c);
+const R2=rng(11),UR=150;
+const taskNames=['Recognize objects','Write captions','Estimate depth','Segment regions','Count items','Judge materials','Read scene type','Track motion','Predict next frame','Answer questions'];
+const dots=[];for(let i=0;i<700;i++){const a=R2()*6.283,r=Math.sqrt(R2())*UR;dots.push({x:Math.cos(a)*r,y:Math.sin(a)*r,al:1})}
+const tasks=[];for(let k=0;k<10;k++){const a=k*2.399+.5,d=45+R2()*40,m=48-k*2.6;tasks.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:d+m,d,name:taskNames[k]})}
+let nt=0,playF=false,ftick=0,surv=dots,fA=null,fB=null,fTA=[0,0],fTB=[0,0];
+const okF=d=>{for(let k=0;k<nt;k++){const t=tasks[k];if(Math.hypot(d.x-t.x,d.y-t.y)>t.r)return false}return true};
+function meanPair(arr){const n=Math.min(arr.length,250);let s=0,c=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){s+=Math.hypot(arr[i].x-arr[j].x,arr[i].y-arr[j].y);c++}return c?s/c:0}
+const disc0=meanPair(dots);
+function pickModels(){
+  if(!surv.length)return;
+  const a=surv[Math.floor(Math.random()*surv.length)];let b=surv[Math.floor(Math.random()*surv.length)];
+  for(let i=0;i<8&&b===a&&surv.length>1;i++)b=surv[Math.floor(Math.random()*surv.length)];
+  fTA=[a.x,a.y];fTB=[b.x,b.y];if(!fA){fA=[...fTA];fB=[...fTB]}
+}
+function recomputeF(){
+  surv=dots.filter(okF);pickModels();
+  const r=meanPair(surv)/disc0;$('#mB4').style.width=r*100+'%';$('#mV4').textContent=r.toFixed(2);
+  $('#tlist').innerHTML=tasks.map((t,k)=>`<span class="chip ${k<nt?'on':''} ${k===nt-1?'new':''}">${k+1}. ${t.name}</span>`).join('');
+  F.alive=surv.length;
+}
+function drawFunnel(){
+  const{x,w,h}=F.V;x.clearRect(0,0,w,h);
+  const f=(Math.min(w,h)/2-10)/UR,cx=w/2,cy=h/2;
+  x.strokeStyle='#2a3156';x.lineWidth=1;x.beginPath();x.arc(cx,cy,UR*f,0,7);x.stroke();
+  tasks.slice(0,nt).forEach((t,k)=>{
+    x.strokeStyle=k===nt-1?'rgba(110,168,255,.9)':'rgba(110,168,255,.25)';x.lineWidth=k===nt-1?2:1;
+    x.beginPath();x.arc(cx+t.x*f,cy+t.y*f,t.r*f,0,7);x.stroke();
+    const m=t.r-t.d,lx=-t.x/t.d*m,ly=-t.y/t.d*m;
+    ptxt(x,String(k+1),cx+(lx*1+(-t.x/t.d)*9)*f,cy+(ly*1+(-t.y/t.d)*9)*f,k===nt-1?'#fff':'#6a78b5','11px sans-serif','center');
+  });
+  x.lineWidth=1;
+  dots.forEach(d=>{
+    const ok=okF(d);d.al+=((ok?1:.07)-d.al)*.12;
+    x.fillStyle=ok?`rgba(123,220,181,${d.al})`:`rgba(152,160,192,${d.al})`;x.beginPath();x.arc(cx+d.x*f,cy+d.y*f,ok?3:2,0,7);x.fill();
+  });
+  ptxt(x,'★',cx,cy,'#ffd76e','22px sans-serif','center');
+  if(fA){fA[0]+=(fTA[0]-fA[0])*.1;fA[1]+=(fTA[1]-fA[1])*.1;fB[0]+=(fTB[0]-fB[0])*.1;fB[1]+=(fTB[1]-fB[1])*.1;
+    x.strokeStyle='#ffffff66';x.setLineDash([4,4]);x.beginPath();x.moveTo(cx+fA[0]*f,cy+fA[1]*f);x.lineTo(cx+fB[0]*f,cy+fB[1]*f);x.stroke();x.setLineDash([]);
+    modelDot(x,cx+fA[0]*f,cy+fA[1]*f,'#6ea8ff','A');modelDot(x,cx+fB[0]*f,cy+fB[1]*f,'#ff9f6e','B')}
+  ptxt(x,'★ = works for all real-world tasks',10,14,'#ffd76e','11px sans-serif');
+  ptxt(x,`${nt} task${nt===1?'':'s'} → ${F.alive} of ${dots.length} representations still work`,10,h-12,'#98a0c0','12px sans-serif');
+}
+$('#nt').oninput=e=>{nt=+e.target.value;playF=false;$('#playF').textContent='▶ Play';recomputeF()};
+$('#playF').onclick=()=>{playF=!playF;if(playF&&nt>=10){nt=0;$('#nt').value=0;recomputeF()}$('#playF').textContent=playF?'❚❚ Pause':'▶ Play'};
+$('#reF').onclick=pickModels;
+recomputeF();
+
+/* 3b: capacity */
+const CP={c:$('#capc')};CP.V=fit(CP.c);
+let arch={a:[-95,-60],b:[85,-110]},capV=0,playC=false;
+const CAPMAX=230,capR=()=>20+capV/100*200;
+function randArch(){const a0=Math.random()*6.283,sep=(1.3+Math.random()*1.5)*(Math.random()<.5?-1:1),da=95+Math.random()*60,db=95+Math.random()*60;
+  arch={a:[Math.cos(a0)*da,Math.sin(a0)*da],b:[Math.cos(a0+sep)*db,Math.sin(a0+sep)*db]}}
+function bestPt(c,r){const d=Math.hypot(c[0],c[1]);return d<=r?[0,0]:[c[0]-c[0]/d*r,c[1]-c[1]/d*r]}
+function drawCap(){
+  const{x,w,h}=CP.V;x.clearRect(0,0,w,h);
+  const f=(Math.min(w,h)/2-8)/CAPMAX,cx=w/2,cy=h/2,r=capR(),X=p=>cx+p[0]*f,Y=p=>cy+p[1]*f;
+  const bA=bestPt(arch.a,r),bB=bestPt(arch.b,r),dist=Math.hypot(bA[0]-bB[0],bA[1]-bB[1]);
+  const d0=Math.hypot(...[0,1].map(i=>bestPt(arch.a,20)[i]-bestPt(arch.b,20)[i]))||1;
+  [[arch.a,bA,'#6ea8ff','A'],[arch.b,bB,'#ff9f6e','B']].forEach(([c,b,col,n])=>{
+    x.fillStyle=col+'18';x.strokeStyle=col+'aa';x.lineWidth=1.5;x.beginPath();x.arc(X(c),Y(c),r*f,0,7);x.fill();x.stroke();
+    const gap=Math.hypot(b[0],b[1]);
+    ptxt(x,`Model ${n} can represent anything in this disc`,X(c),Y(c)+(c[1]<0?-1:1)*(r*f-14),col,'11px sans-serif','center');
+    x.strokeStyle=col+'66';x.setLineDash([3,4]);x.beginPath();x.moveTo(X(c),Y(c));x.lineTo(X(b),Y(b));x.stroke();x.setLineDash([]);
+    ptxt(x,gap<.5?`${n}: reaches ★ ✓`:`${n}: stuck ${gap.toFixed(0)} away from ★`,10,n==='A'?16:34,col,'12px sans-serif');
+  });
+  x.strokeStyle='#ffffff66';x.setLineDash([4,4]);x.beginPath();x.moveTo(X(bA),Y(bA));x.lineTo(X(bB),Y(bB));x.stroke();x.setLineDash([]);
+  ptxt(x,'★',cx,cy,'#ffd76e','24px sans-serif','center');
+  modelDot(x,X(bA),Y(bA),'#6ea8ff','A');modelDot(x,X(bB),Y(bB),'#ff9f6e','B');
+  ptxt(x,`capacity (disc radius) = ${r.toFixed(0)}`,10,h-12,'#98a0c0','12px sans-serif');
+  const q=dist/d0;$('#mB5').style.width=q*100+'%';$('#mV5').textContent=q.toFixed(2);
+}
+$('#capsl').oninput=e=>{capV=+e.target.value;playC=false;$('#playC').textContent='▶ Play'};
+$('#playC').onclick=()=>{playC=!playC;if(playC&&capV>=100)capV=0;$('#playC').textContent=playC?'❚❚ Pause':'▶ Play'};
+$('#reC').onclick=randArch;
+
+/* 3c: simplicity bias */
+const SP={c:$('#simp')};SP.V=fit(SP.c);
+const sx=[-1,-.5,0,.5,1],sf0=v=>.7*v,rc=()=>[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];
+const sgrid=Array.from({length:121},(_,i)=>-1.5+i*3/120);
+let sCur=[rc(),rc()],sTar=[rc(),rc()],sV=0,playS=false;
+function hfun(a,v){let p=1;for(const xi of sx)p*=(v-xi);return p*(a[0]+a[1]*Math.sin(3*v+1)+a[2]*Math.cos(5*v))}
+function sCurve(a,wt){const hv=sgrid.map(v=>hfun(a,v)),m=Math.max(1e-6,...hv.map(Math.abs));return hv.map((v,i)=>sf0(sgrid[i])+wt*1.3*v/m)}
+function drawSimp(){
+  const{x,w,h}=SP.V;x.clearRect(0,0,w,h);
+  sCur.forEach((a,i)=>a.forEach((_,k)=>a[k]+=(sTar[i][k]-a[k])*.06));
+  const wt=1-sV/100,L=28,Rr=14,T=14,B=26,X=v=>L+(v+1.5)/3*(w-L-Rr),Y=v=>T+(2-v)/4*(h-T-B);
+  x.strokeStyle='#2a3156';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-Rr,Y(0));x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();
+  x.strokeStyle='#ffd76e';x.setLineDash([6,5]);x.lineWidth=1.5;x.beginPath();x.moveTo(X(-1.5),Y(sf0(-1.5)));x.lineTo(X(1.5),Y(sf0(1.5)));x.stroke();x.setLineDash([]);
+  const cA=sCurve(sCur[0],wt),cB=sCurve(sCur[1],wt);
+  [[cA,'#6ea8ff'],[cB,'#ff9f6e']].forEach(([cv,col])=>{x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();cv.forEach((v,i)=>{const px=X(sgrid[i]),py=Y(clamp(v,-2,2));i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+  x.fillStyle='#fff';sx.forEach(v=>{x.beginPath();x.arc(X(v),Y(sf0(v)),5,0,7);x.fill()});
+  ptxt(x,'training data',X(1)+8,Y(sf0(1))+16,'#e8ebf7','11px sans-serif');
+  ptxt(x,'simplest fit',X(-1.45),Y(sf0(-1.5))-14,'#ffd76e','11px sans-serif');
+  ptxt(x,`bias strength = ${sV.toFixed(0)}%`,L+4,T+2,'#98a0c0','12px sans-serif');
+  const gap=cA.reduce((s,v,i)=>s+Math.abs(v-cB[i]),0)/cA.length;
+  $('#mB6').style.width=clamp(gap/.8,0,1)*100+'%';$('#mV6').textContent=gap.toFixed(2);
+}
+$('#sbs').oninput=e=>{sV=+e.target.value;playS=false;$('#playS').textContent='▶ Play'};
+$('#playS').onclick=()=>{playS=!playS;if(playS&&sV>=100)sV=0;$('#playS').textContent=playS?'❚❚ Pause':'▶ Play'};
+$('#reS').onclick=()=>{sTar=[rc(),rc()]};
+
+function stepAnim(dt){
+  if(playF){ftick+=dt;if(ftick>1){ftick=0;nt=Math.min(10,nt+1);$('#nt').value=nt;recomputeF();if(nt>=10){playF=false;$('#playF').textContent='▶ Play'}}}
+  if(playC){capV=Math.min(100,capV+dt*14);$('#capsl').value=capV;if(capV>=100){playC=false;$('#playC').textContent='▶ Play'}}
+  if(playS){sV=Math.min(100,sV+dt*14);$('#sbs').value=sV;if(sV>=100){playS=false;$('#playS').textContent='▶ Play'}}
+}
+
+/* ---------- 4. PMI ---------- */
+const PM={c:$('#pmi')};PM.V=fit(PM.c);
+const pn=['dog','ball','ocean','boat','snow','ski'],pg=[0,0,1,1,2,2],pw=[4,1,2,1.5,1,.6],PK=pn.length,PMAX=3000;
+const pairs=[];for(let i=0;i<PK;i++)for(let j=i+1;j<PK;j++)pairs.push([i,j,pw[i]*pw[j]*(pg[i]===pg[j]?6:1)]);
+const ptot=pairs.reduce((s,p)=>s+p[2],0);
+function makeSeq(seed){const r=rng(seed),s=[];for(let n=0;n<PMAX;n++){let u=r()*ptot,k=0;while(u>pairs[k][2]){u-=pairs[k][2];k++}s.push(pairs[k])}return s}
+const streams=[makeSeq(101),makeSeq(202)].map(seq=>({seq,at:0,c:Array.from({length:PK},()=>Array(PK).fill(0))}));
+function upto(st,N){
+  if(N<st.at){st.c.forEach(r=>r.fill(0));st.at=0}
+  for(;st.at<N;st.at++){const[i,j]=st.seq[st.at];st.c[i][j]++;st.c[j][i]++}
+}
+function pmiOf(c,N,sm){
+  const tot=2*N+(sm?sm*PK*(PK-1):0),m=c.map((r,i)=>r.reduce((s,v,j)=>s+(i===j?0:v+sm),0));
+  return c.map((r,i)=>r.map((v,j)=>{
+    if(i===j)return null;if(!sm&&v===0)return null;
+    return Math.log2(((v+sm)/tot)/((m[i]/tot)*(m[j]/tot)))}) );
+}
+let np=0,playP=false,pmode='pmi',phover=null,pcell=null;
+function pmiColor(v){if(v==null)return'#1a1f38';const t=clamp(v/2,-1,1);return t>=0?`rgba(255,215,110,${.12+.88*t})`:`rgba(110,168,255,${.12+.88*-t})`}
+function drawPMI(){
+  const{x,w,h}=PM.V;x.clearRect(0,0,w,h);
+  const N=Math.round(Math.pow(10,np/100*Math.log10(PMAX)));
+  streams.forEach(st=>upto(st,N));
+  const side=Math.min((w-80)/2,h-90),cs=side/PK,ox=[44,w/2+20];
+  const tabs=streams.map(st=>pmiOf(st.c,N,0)),sm=streams.map(st=>pmiOf(st.c,N,.5));
+  const maxc=Math.max(1,...streams.map(st=>Math.max(...st.c.flat())));
+  x.textBaseline='middle';
+  pcell=[];
+  streams.forEach((st,s)=>{
+    const X0=ox[s],Y0=48,col=s?'#ff9f6e':'#6ea8ff';
+    x.textAlign='left';x.font='14px sans-serif';x.fillStyle=col;x.fillText(s?'Seen as text':'Seen as images',X0,18);
+    x.fillStyle='#98a0c0';x.font='11px sans-serif';x.fillText(`${N} observation${N===1?'':'s'}`,X0,34);
+    x.textAlign='center';pn.forEach((n,i)=>x.fillText(n,X0+cs*(i+.5),Y0+side+12));
+    x.textAlign='right';pn.forEach((n,i)=>x.fillText(n,X0-5,Y0+cs*(i+.5)));
+    for(let i=0;i<PK;i++)for(let j=0;j<PK;j++){
+      const cx=X0+j*cs,cy=Y0+i*cs;let fill,txt='';
+      if(i===j){fill='#10132a'}
+      else if(pmode==='pmi'){const v=tabs[s][i][j];fill=pmiColor(v);txt=v==null?'':v.toFixed(1)}
+      else{const v=st.c[i][j];fill=`rgba(123,220,181,${.06+.94*v/maxc})`;txt=v?String(v):''}
+      x.fillStyle=fill;x.fillRect(cx+1,cy+1,cs-2,cs-2);
+      if(txt&&cs>34){x.fillStyle='#0b0e1c';x.font='10px sans-serif';x.textAlign='center';x.fillText(txt,cx+cs/2,cy+cs/2)}
+      if(phover&&phover[0]===i&&phover[1]===j){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx+1,cy+1,cs-2,cs-2);x.lineWidth=1}
+    }
+    pcell[s]={X0,Y0,cs};
+  });
+  // agreement of smoothed PMI tables
+  const a=[],b=[];for(let i=0;i<PK;i++)for(let j=i+1;j<PK;j++){a.push(sm[0][i][j]);b.push(sm[1][i][j])}
+  const mean=v=>v.reduce((s,t)=>s+t,0)/v.length,ma=mean(a),mb=mean(b);let sab=0,saa=0,sbb=0;
+  a.forEach((v,i)=>{sab+=(v-ma)*(b[i]-mb);saa+=(v-ma)**2;sbb+=(b[i]-mb)**2});
+  const r=saa&&sbb?sab/Math.sqrt(saa*sbb):0;
+  $('#mB3').style.width=Math.max(0,r)*100+'%';$('#mV3').textContent=r.toFixed(2);
+  // readout
+  if(phover){
+    const[i,j]=phover,fmt=(st,tab)=>{const v=st.c[i][j],tot=2*N,pa=st.c[i].reduce((s,t)=>s+t,0)/tot,pb=st.c[j].reduce((s,t)=>s+t,0)/tot,pab=v/tot;
+      return v?`P(${pn[i]},${pn[j]})=${pab.toFixed(3)}, P(${pn[i]})=${pa.toFixed(3)}, P(${pn[j]})=${pb.toFixed(3)} → PMI = log₂(${pab.toFixed(3)} / ${(pa*pb).toFixed(3)}) = <b>${tab[i][j].toFixed(2)}</b>`:'never seen together yet — PMI undefined'};
+    $('#preadout').innerHTML=`<span style="color:var(--a)">images:</span> ${fmt(streams[0],tabs[0])}<br><span style="color:var(--b)">text:</span> ${fmt(streams[1],tabs[1])}`;
+  }
+}
+function pmiHit(e){const r=PM.c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(const g of pcell||[]){const j=Math.floor((mx-g.X0)/g.cs),i=Math.floor((my-g.Y0)/g.cs);if(i>=0&&i<PK&&j>=0&&j<PK&&i!==j)return[i,j]}return null}
+PM.c.addEventListener('mousemove',e=>{phover=pmiHit(e);if(!phover)$('#preadout').textContent='Hover a cell to see its numbers.'});
+PM.c.addEventListener('mouseleave',()=>{phover=null;$('#preadout').textContent='Hover a cell to see its numbers.'});
+$('#np').oninput=e=>{np=+e.target.value;playP=false;$('#playP').textContent='▶ Play'};
+$('#playP').onclick=()=>{playP=!playP;if(playP&&np>=100)np=0;$('#playP').textContent=playP?'❚❚ Pause':'▶ Play'};
+$('#modeP').onclick=()=>{pmode=pmode==='pmi'?'raw':'pmi';$('#modeP').textContent=pmode==='pmi'?'Showing: PMI':'Showing: Raw counts'};
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=(now-last)/1000;last=now;
+  if(playing){cap=Math.min(1,cap+dt*.15);$('#cap').value=cap*100;if(cap>=1){playing=false;$('#play').textContent='▶ Play'}}
+  stepAnim(dt);
+  if(playP){np=Math.min(100,np+dt*12);$('#np').value=np;if(np>=100){playP=false;$('#playP').textContent='▶ Play'}}
+  drawCave(now/1000);drawConv();drawFunnel();drawCap();drawSimp();drawPMI();
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>{[cave,cA,cB,cC,F,CP,SP,PM].forEach(o=>o.V=fit(o.c))});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
